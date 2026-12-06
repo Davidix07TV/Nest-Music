@@ -1232,4 +1232,11 @@
     <string name="romanize_lyrics_toggle">Romanize</string>
     <string name="nest_queue_empty">No upcoming songs in queue</string>
 
+    <!-- Google account sign-in (web flow) -->
+    <string name="login_done">Done</string>
+    <string name="login_verifying">Checking your account…</string>
+    <string name="login_no_session">You are not signed in yet. Finish signing in with your Google account, then tap Done.</string>
+    <string name="login_error_title">Sign-in didn\'t complete</string>
+    <string name="login_error_generic">We couldn\'t read your YouTube Music session. Check your connection and try again.</string>
+
 </resources>
