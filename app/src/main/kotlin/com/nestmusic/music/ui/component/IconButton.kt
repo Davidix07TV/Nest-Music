@@ -75,7 +75,7 @@ fun IconButton(
             .minimumInteractiveComponentSize()
             .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
             .clip(CircleShape)
-            .background(color = colors.containerColor)
+            .background(color = colors.containerColor, shape = CircleShape)
             .combinedClickable(
                 onClick = onClick,
                 onLongClick = onLongClick,

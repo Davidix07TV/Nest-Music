@@ -30,7 +30,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.nestmusic.music.R
-import com.nestmusic.music.constants.ThumbnailCornerRadius
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.random.Random
@@ -41,7 +40,7 @@ fun PlayingIndicator(
     modifier: Modifier = Modifier,
     bars: Int = 3,
     barWidth: Dp = 4.dp,
-    cornerRadius: Dp = ThumbnailCornerRadius,
+    cornerRadius: Dp = 0.dp,
 ) {
     val animatables =
         remember {

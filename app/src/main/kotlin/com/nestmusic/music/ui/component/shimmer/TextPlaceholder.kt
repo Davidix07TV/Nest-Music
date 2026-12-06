@@ -25,7 +25,7 @@ import kotlin.random.Random
 fun TextPlaceholder(
     modifier: Modifier = Modifier,
     height: Dp = 16.dp,
-    shape: CornerBasedShape = RoundedCornerShape(0.dp)
+    shape: CornerBasedShape = RoundedCornerShape(4.dp)
 ) {
     Box(
         modifier = modifier

@@ -286,7 +286,6 @@ fun LoginScreen(navController: NavController) {
                 ),
     ) {
         LoginHeader(
-            modifier = Modifier.windowInsetsPadding(WindowInsets.statusBars.only(WindowInsetsSides.Top)),
             canFinish = !isVerifying && !loginCompleted,
             onBack = { navController.navigateUp() },
             onFinish = { scope.launch { completeLogin() } },
@@ -486,15 +485,15 @@ private fun WebSettings.configureForLogin(userAgent: String) {
 
 @Composable
 private fun LoginHeader(
-    modifier: Modifier = Modifier,
     canFinish: Boolean,
     onBack: () -> Unit,
     onFinish: () -> Unit,
 ) {
     Row(
         modifier =
-            modifier
+            Modifier
                 .fillMaxWidth()
+                .windowInsetsPadding(WindowInsets.statusBars.only(WindowInsetsSides.Top))
                 .padding(start = 8.dp, end = 8.dp, top = 4.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
