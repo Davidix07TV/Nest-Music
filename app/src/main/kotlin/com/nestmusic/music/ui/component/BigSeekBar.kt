@@ -18,6 +18,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onPlaced
@@ -53,11 +54,13 @@ fun BigSeekBar(
                 }
             },
     ) {
-        drawRect(color = background)
-
-        drawRect(
+        // Rounded bar (radius = height/2), never a sharp-cornered rectangle.
+        val barRadius = size.height / 2f
+        drawRoundRect(color = background, cornerRadius = CornerRadius(barRadius, barRadius))
+        drawRoundRect(
             color = color,
             size = size.copy(width = size.width * progressProvider()),
+            cornerRadius = CornerRadius(barRadius, barRadius),
         )
     }
 }

@@ -1014,6 +1014,8 @@ private fun LegacyMiniPlayer(
                     .fillMaxWidth()
                     .height(2.dp)
                     .align(Alignment.BottomCenter)
+                    // Capsule ends: the bar must never end on a cut corner.
+                    .clip(RoundedCornerShape(percent = 50))
                     .drawWithContent {
                         val progress = progressState.progress
                         drawRect(trackColor)

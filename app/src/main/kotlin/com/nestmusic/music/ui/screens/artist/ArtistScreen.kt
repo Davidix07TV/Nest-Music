@@ -216,7 +216,6 @@ fun ArtistScreen(
                                     Modifier
                                         .fillMaxSize()
                                         .shimmer()
-                                        .background(MaterialTheme.colorScheme.onSurface)
                                         .fadingEdge(
                                             top = systemBarsTopPadding + AppBarHeight,
                                             bottom = 200.dp,

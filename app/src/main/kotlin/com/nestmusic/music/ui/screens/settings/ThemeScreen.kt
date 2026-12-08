@@ -697,7 +697,10 @@ fun ThemeMockup(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(40.dp)
-                        .background(MaterialTheme.colorScheme.surfaceContainer)
+                        .background(
+                            color = MaterialTheme.colorScheme.surfaceContainer,
+                            shape = MaterialTheme.shapes.small,
+                        )
                         .padding(10.dp),
                     contentAlignment = Alignment.CenterStart
                 ) {
@@ -805,7 +808,10 @@ fun ThemeMockupPortrait(
                     modifier = Modifier
                         .fillMaxWidth()
                         .weight(0.2f)
-                        .background(MaterialTheme.colorScheme.surfaceContainer)
+                        .background(
+                            color = MaterialTheme.colorScheme.surfaceContainer,
+                            shape = MaterialTheme.shapes.small,
+                        )
                         .padding(6.dp),
                     contentAlignment = Alignment.CenterStart
                 ) {

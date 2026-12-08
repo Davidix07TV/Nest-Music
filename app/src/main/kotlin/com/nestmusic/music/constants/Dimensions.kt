@@ -33,7 +33,8 @@ val SmallGridThumbnailHeight = 104.dp
 val GridThumbnailHeight = 128.dp
 val AlbumThumbnailSize = 144.dp
 
-val ThumbnailCornerRadius = 3.dp
+// Nest Music draws square corners everywhere; the classic (pre-2026) look rounded them 3dp.
+val ThumbnailCornerRadius = 0.dp
 
 val PlayerHorizontalPadding = 32.dp
 

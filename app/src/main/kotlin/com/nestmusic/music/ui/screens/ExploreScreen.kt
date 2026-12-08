@@ -5,6 +5,8 @@
 
 package com.nestmusic.music.ui.screens
 
+import com.nestmusic.music.ui.component.shimmer.SkeletonBlock
+import com.nestmusic.music.ui.component.shimmer.CoverShape
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -159,32 +161,27 @@ fun ExploreScreen(
                                             .padding(8.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
-                                    Box(
-                                        modifier =
-                                            Modifier
-                                                .size(ListItemHeight - 16.dp)
-                                                .clip(RoundedCornerShape(4.dp))
-                                                .background(MaterialTheme.colorScheme.onSurface),
+                                    SkeletonBlock(
+                                        modifier = Modifier.size(ListItemHeight - 16.dp),
+                                        shape = CoverShape,
                                     )
                                     Spacer(modifier = Modifier.width(8.dp))
                                     Column(
                                         modifier = Modifier.fillMaxHeight(),
                                         verticalArrangement = Arrangement.Center,
                                     ) {
-                                        Box(
+                                        SkeletonBlock(
                                             modifier =
                                                 Modifier
                                                     .height(16.dp)
-                                                    .width(120.dp)
-                                                    .background(MaterialTheme.colorScheme.onSurface),
+                                                    .width(120.dp),
                                         )
                                         Spacer(modifier = Modifier.height(8.dp))
-                                        Box(
+                                        SkeletonBlock(
                                             modifier =
                                                 Modifier
                                                     .height(12.dp)
-                                                    .width(80.dp)
-                                                    .background(MaterialTheme.colorScheme.onSurface),
+                                                    .width(80.dp),
                                         )
                                     }
                                 }
