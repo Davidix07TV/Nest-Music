@@ -44,6 +44,7 @@ import com.nestmusic.music.models.SimilarRecommendation
 import com.nestmusic.music.ui.screens.wrapped.WrappedAudioService
 import com.nestmusic.music.ui.screens.wrapped.WrappedConstants
 import com.nestmusic.music.ui.screens.wrapped.WrappedManager
+import com.nestmusic.music.ui.screens.wrapped.WrappedVisibility
 import com.nestmusic.music.utils.SyncUtils
 import com.nestmusic.music.utils.dataStore
 import com.nestmusic.music.utils.safeDataStoreEdit
@@ -254,19 +255,22 @@ class HomeViewModel @Inject constructor(
     val accountName = MutableStateFlow("Guest")
     val accountImageUrl = MutableStateFlow<String?>(null)
 
-	val showWrappedCard: StateFlow<Boolean> = context.dataStore.data.map { prefs ->
-        val showWrappedPref = prefs[ShowWrappedCardKey] ?: false
-        // The "Show Wrapped card" toggle forces the card at any time (useful
-        // to preview the Wrapped outside the year-end window). Otherwise the
-        // card is only offered during the year-end window and only once per
-        // Wrapped year.
-        if (showWrappedPref) {
-            true
-        } else {
-            val seenYear = prefs[WrappedSeenYearKey] ?: ""
-            val seenThisYear = seenYear == WrappedConstants.YEAR.toString()
-            WrappedConstants.IS_IN_YEAR_END_WINDOW && !seenThisYear
-        }
+    /**
+     * Wrapped is offered exactly once per Wrapped year, during the year-end window, and only
+     * while the user still wants the reminder. Opening, closing or dismissing the card marks
+     * the year as seen, so the card never reappears on its own afterwards.
+     *
+     * The "Show Wrapped card" preference no longer forces the card to stay on screen: it only
+     * opts in/out of that single yearly reminder. Replaying Wrapped is always possible from
+     * Settings → Content → View Wrapped.
+     */
+    val showWrappedCard: StateFlow<Boolean> = context.dataStore.data.map { prefs ->
+        WrappedVisibility.shouldOfferCard(
+            wantsReminder = prefs[ShowWrappedCardKey] ?: true,
+            seenYear = prefs[WrappedSeenYearKey] ?: "",
+            year = WrappedConstants.YEAR,
+            inYearEndWindow = WrappedConstants.IS_IN_YEAR_END_WINDOW,
+        )
     }.stateIn(viewModelScope, SharingStarted.Lazily, false)
 
     val wrappedSeen: StateFlow<Boolean> = context.dataStore.data.map { prefs ->

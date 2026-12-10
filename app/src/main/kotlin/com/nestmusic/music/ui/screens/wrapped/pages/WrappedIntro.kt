@@ -5,32 +5,20 @@
 
 package com.nestmusic.music.ui.screens.wrapped.pages
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Icon
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -40,213 +28,156 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.nestmusic.music.R
 import com.nestmusic.music.ui.screens.wrapped.WrappedConstants
-import com.nestmusic.music.ui.theme.bbhBartle
+import com.nestmusic.music.ui.screens.wrapped.WrappedStyle
+import com.nestmusic.music.ui.screens.wrapped.components.Reveal
+import com.nestmusic.music.ui.screens.wrapped.components.WrappedBackdrop
 import kotlinx.coroutines.delay
 
-private const val FADE_IN_DURATION = 1000
-private const val SLIDE_IN_DURATION = 1000
-private const val INITIAL_DELAY = 200
-private const val ICON_DELAY = 200
-private const val TITLE_DELAY = 400
-private const val SUBTITLE_DELAY = 600
-private const val BUTTON_DELAY = 1000
-private val BOTTOM_PADDING = 64.dp
-
+/**
+ * Opening slide: the year, the brand mark and one line of copy. The year sits in the page
+ * like a poster credit instead of a rotating outlined watermark.
+ */
 @Composable
-fun AutoResizingText(
-    text: String,
-    modifier: Modifier = Modifier,
-    style: TextStyle
+fun WrappedIntro(
+    isDataReady: Boolean,
+    onNext: () -> Unit,
 ) {
-    var scaledTextStyle by remember { mutableStateOf(style) }
-    var readyToDraw by remember { mutableStateOf(false) }
-
-    Text(
-        text = text,
-        style = scaledTextStyle,
-        maxLines = 1,
-        softWrap = false,
-        modifier = modifier.drawWithContent {
-            if (readyToDraw) {
-                drawContent()
-            }
-        },
-        onTextLayout = { textLayoutResult ->
-            if (textLayoutResult.didOverflowWidth) {
-                scaledTextStyle =
-                    scaledTextStyle.copy(fontSize = scaledTextStyle.fontSize * 0.9)
-            } else {
-                readyToDraw = true
-            }
-        }
-    )
-}
-
-@Composable
-fun WrappedIntro(onNext: () -> Unit) {
     var visible by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
-        delay(INITIAL_DELAY.toLong())
+        delay(120)
         visible = true
     }
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Color.Black)
-    ) {
-        val infiniteTransition = rememberInfiniteTransition(label = "WrappedIntro bg")
-        val scale by infiniteTransition.animateFloat(
-            initialValue = 1f,
-            targetValue = 1.1f,
-            animationSpec = infiniteRepeatable(
-                animation = tween(durationMillis = 3000, easing = LinearEasing),
-                repeatMode = RepeatMode.Reverse
-            ),
-            label = "intro scale"
-        )
-        val rotation by infiniteTransition.animateFloat(
-            initialValue = -95f,
-            targetValue = -85f,
-            animationSpec = infiniteRepeatable(
-                animation = tween(durationMillis = 5000, easing = LinearEasing),
-                repeatMode = RepeatMode.Reverse
-            ),
-            label = "intro rotation"
-        )
-
-        // Background year: a vertical outlined watermark on the left edge.
-        // The text is laid out horizontally (as wide as the screen is tall) and
-        // then rotated around its own centre: laying it out first and rotating
-        // the container instead made the year drift to the middle of the page
-        // and overlap the logo and the title.
-        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-            // Read from BoxWithConstraintsScope before entering the inner Box:
-            // the layout DSL markers hide an outer scope inside a layout lambda.
-            val watermarkWidth = maxWidth * 0.26f
-            val availableHeight = maxHeight
+    WrappedBackdrop(topBiased = true) {
+        Column(
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(
+                        horizontal = WrappedStyle.PageHorizontalPadding,
+                        vertical = WrappedStyle.PageVerticalPadding,
+                    ),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
             Box(
                 modifier =
                     Modifier
-                        .align(Alignment.CenterStart)
-                        .width(watermarkWidth)
-                        .fillMaxHeight(),
-                contentAlignment = Alignment.Center
+                        .size(220.dp)
+                        .clip(CircleShape)
+                        .background(
+                            Brush.radialGradient(
+                                colors = listOf(WrappedStyle.Accent.copy(alpha = 0.22f), Color.Transparent),
+                            ),
+                        ),
+                contentAlignment = Alignment.Center,
             ) {
-                AutoResizingText(
-                    text = WrappedConstants.YEAR.toString(),
-                    style = TextStyle.Default.copy(
-                        fontFamily = bbhBartle,
-                        // Four digits at roughly availableHeight/5 wide each fill
-                        // the screen height; AutoResizingText still shrinks it
-                        // if a year ever needs more room.
-                        fontSize = with(LocalDensity.current) { (availableHeight / 5).toSp() },
-                        color = Color.White,
-                        drawStyle = Stroke(width = 2f)
-                    ),
-                    modifier =
-                        Modifier
-                            .width(availableHeight)
-                            .graphicsLayer {
-                                scaleX = scale
-                                scaleY = scale
-                                rotationZ = rotation
-                            }
-                )
-            }
-        }
-
-
-
-        // Main Content Column
-        Column(
-            modifier = Modifier.fillMaxSize(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
-        ) {
-            // App icon
-            AnimatedVisibility(
-                visible = visible,
-                enter = fadeIn(animationSpec = tween(FADE_IN_DURATION, delayMillis = ICON_DELAY)) + slideInVertically(animationSpec = tween(SLIDE_IN_DURATION, delayMillis = ICON_DELAY))
-            ) {
-                Icon(
-                    painter = painterResource(id = R.drawable.app_logo),
-                    contentDescription = stringResource(id = R.string.wrapped_logo_content_description),
-                    modifier = Modifier.size(100.dp)
-                )
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // Brand title with layered effect
-            AnimatedVisibility(
-                visible = visible,
-                enter = fadeIn(animationSpec = tween(FADE_IN_DURATION, delayMillis = TITLE_DELAY)) + slideInVertically(animationSpec = tween(SLIDE_IN_DURATION, delayMillis = TITLE_DELAY))
-            ) {
-                Box {
-                    val baseStyle = TextStyle(
-                        fontFamily = bbhBartle,
-                        textAlign = TextAlign.Center,
-                        letterSpacing = 2.sp,
-                        fontSize = 50.sp
+                Reveal(visible = visible, delayMillis = 0) {
+                    Text(
+                        text = WrappedConstants.YEAR.toString(),
+                        style = WrappedStyle.displayNumber().copy(fontSize = 96.sp, letterSpacing = (-3.5).sp),
                     )
-                    AutoResizingText(text = stringResource(id = R.string.wrapped_intro_brand), style = baseStyle.copy(color = Color.DarkGray), modifier = Modifier.offset(x = 2.dp, y = 2.dp))
-                    AutoResizingText(text = stringResource(id = R.string.wrapped_intro_brand), style = baseStyle.copy(color = Color.Gray), modifier = Modifier.offset(x = 1.dp, y = 1.dp))
-                    AutoResizingText(text = stringResource(id = R.string.wrapped_intro_brand), style = baseStyle.copy(color = Color.White))
                 }
             }
 
+            Spacer(Modifier.height(8.dp))
 
-            Spacer(modifier = Modifier.height(8.dp))
-
-            // Subtitle
-            AnimatedVisibility(
-                visible = visible,
-                enter = fadeIn(animationSpec = tween(FADE_IN_DURATION, delayMillis = SUBTITLE_DELAY)) + slideInVertically(animationSpec = tween(SLIDE_IN_DURATION, delayMillis = SUBTITLE_DELAY))
-            ) {
+            Reveal(visible = visible, delayMillis = 120) {
                 Text(
-                    text = stringResource(id = R.string.wrapped_intro_subtitle),
-                    color = Color.White,
-                    fontSize = 16.sp,
-                    textAlign = TextAlign.Center
+                    text = stringResource(R.string.wrapped_intro_brand),
+                    style = WrappedStyle.eyebrow().copy(letterSpacing = 4.sp),
+                )
+            }
+
+            Spacer(Modifier.height(14.dp))
+
+            Reveal(visible = visible, delayMillis = 200) {
+                Text(
+                    text = stringResource(R.string.wrapped_intro_subtitle),
+                    style = WrappedStyle.body(),
+                    textAlign = TextAlign.Center,
+                )
+            }
+
+            Spacer(Modifier.height(36.dp))
+
+            Reveal(visible = visible, delayMillis = 280) {
+                WrappedPrimaryButton(
+                    label = stringResource(R.string.wrapped_intro_button),
+                    // Never a dead end: the pages fill in as the year is computed, so the
+                    // reader can move on straight away.
+                    loading = !isDataReady,
+                    onClick = onNext,
+                )
+            }
+
+            Spacer(Modifier.height(14.dp))
+
+            Reveal(visible = visible, delayMillis = 360) {
+                Text(
+                    text = stringResource(R.string.wrapped_swipe_hint),
+                    style = WrappedStyle.caption().copy(fontSize = 12.sp),
+                    textAlign = TextAlign.Center,
                 )
             }
         }
+    }
+}
 
-        // "Let's go!" Button at the bottom
-        AnimatedVisibility(
-            visible = visible,
-            enter = fadeIn(animationSpec = tween(FADE_IN_DURATION, delayMillis = BUTTON_DELAY)) + slideInVertically(animationSpec = tween(SLIDE_IN_DURATION, delayMillis = BUTTON_DELAY)) { it },
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(bottom = BOTTOM_PADDING)
-        ) {
-            Button(
-                onClick = onNext,
-                shape = RoundedCornerShape(50),
-                colors = ButtonDefaults.buttonColors(containerColor = Color.White)
-            ) {
-                Text(
-                    text = stringResource(id = R.string.wrapped_intro_button),
-                    color = Color.Black,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
-                )
-            }
+/**
+ * The only filled button of the flow: a white pill on the black page, matching the app's
+ * primary actions. While the year is still being computed it shows a progress ring.
+ */
+@Composable
+internal fun WrappedPrimaryButton(
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    loading: Boolean = false,
+) {
+    val clickable = enabled
+
+    Row(
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .height(52.dp)
+                .clip(CircleShape)
+                .background(if (clickable) WrappedStyle.Ink else WrappedStyle.SurfaceRaised)
+                .clickable(enabled = clickable, role = Role.Button, onClick = onClick),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center,
+    ) {
+        if (loading) {
+            CircularProgressIndicator(
+                modifier = Modifier.size(15.dp),
+                strokeWidth = 2.dp,
+                color = WrappedStyle.InkMuted,
+            )
+            Spacer(Modifier.size(10.dp))
         }
+        Text(
+            text = label,
+            style =
+                WrappedStyle
+                    .body()
+                    // Ink on paper: the pill is white, so the label has to be black.
+                    .copy(
+                        color = Color(0xFF0A0A0B),
+                        fontSize = 16.sp,
+                        fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+                    ),
+        )
     }
 }

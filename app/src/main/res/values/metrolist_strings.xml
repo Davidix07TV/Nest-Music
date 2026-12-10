@@ -158,7 +158,7 @@
     <string name="shuffle_playlist_first_desc">When shuffling, play all songs from the current playlist or album before moving to similar content</string>
     <string name="prevent_duplicate_tracks_in_queue">Prevent duplicate tracks in queue</string>
     <string name="prevent_duplicate_tracks_in_queue_desc">When adding a track that\'s already in the queue, it will be moved from its previous position rather than added again</string>
-    <string name="show_wrapped_card">Show Wrapped card</string>
+    <string name="show_wrapped_card">Yearly Wrapped reminder</string>
     <string name="view_wrapped">View Wrapped</string>
     <string name="view_wrapped_desc">Replay your Wrapped at any time</string>
     <string name="skip_silence_desc">Fast-forward through silent parts of songs</string>
@@ -1238,5 +1238,42 @@
     <string name="login_no_session">You are not signed in yet. Finish signing in with your Google account, then tap Done.</string>
     <string name="login_error_title">Sign-in didn\'t complete</string>
     <string name="login_error_generic">We couldn\'t read your YouTube Music session. Check your connection and try again.</string>
+
+    <!-- Wrapped: new dark layout -->
+    <string name="wrapped_eyebrow_minutes">Listening time</string>
+    <string name="wrapped_eyebrow_you_played">You played</string>
+    <string name="wrapped_eyebrow_you_visited">You visited</string>
+    <string name="wrapped_eyebrow_you_followed">You followed</string>
+    <string name="wrapped_eyebrow_top_song">Your most played song</string>
+    <string name="wrapped_eyebrow_top_album">Your top album</string>
+    <string name="wrapped_eyebrow_top_artist">Your top artist</string>
+    <string name="wrapped_eyebrow_top5_songs">Your top songs</string>
+    <string name="wrapped_eyebrow_top5_albums">Your top albums</string>
+    <string name="wrapped_eyebrow_top5_artists">Your top artists</string>
+    <string name="wrapped_eyebrow_playlist">Your year, as a playlist</string>
+    <string name="wrapped_eyebrow_end">That\'s a wrap</string>
+    <string name="wrapped_unit_minutes">min</string>
+    <string name="wrapped_unit_songs">songs</string>
+    <string name="wrapped_unit_albums">albums</string>
+    <string name="wrapped_unit_artists">artists</string>
+    <string name="wrapped_total_songs_label">different songs kept you company</string>
+    <string name="wrapped_total_albums_label">albums made it into your year</string>
+    <string name="wrapped_total_artists_label">artists shaped your listening</string>
+    <string name="wrapped_top_5_songs_caption">Swipe up for the albums and the artists</string>
+    <string name="wrapped_top_5_albums_caption">Swipe up for the artists</string>
+    <string name="wrapped_top_5_artists_caption">Swipe up to build your year as a playlist</string>
+    <string name="wrapped_playlist_cover_desc">Your year\'s playlist cover</string>
+    <string name="wrapped_playlist_hint">A private playlist with the songs of your year</string>
+    <string name="wrapped_playlist_saving">Saving…</string>
+    <string name="wrapped_swipe_hint">Swipe up to move on, tap to hide the controls</string>
+    <string name="wrapped_mute">Mute the music</string>
+    <string name="wrapped_unmute">Unmute the music</string>
+    <string name="wrapped_recap_hint">You can replay %s whenever you like from Settings → Content</string>
+    <string name="wrapped_card_title">Your %s Wrapped</string>
+    <string name="wrapped_card_subtitle">Your listening year, ready in a minute</string>
+    <string name="wrapped_card_open">Open</string>
+    <string name="wrapped_card_dismiss">Not now</string>
+    <string name="wrapped_notify_desc">Get a single quiet card on Home when a new yearly Wrapped is available</string>
+    <string name="wrapped_card_dismissed">You can replay Wrapped any time from Settings → Content</string>
 
 </resources>

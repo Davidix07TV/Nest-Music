@@ -1,75 +1,86 @@
+/**
+ * Metrolist Project (C) 2026
+ * Licensed under GPL-3.0 | See git history for contributors
+ */
+
 package com.nestmusic.music.ui.screens.wrapped.pages
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.nestmusic.music.R
-import com.nestmusic.music.ui.screens.wrapped.components.AnimatedBackground
-import com.nestmusic.music.ui.screens.wrapped.components.ShapeType
+import com.nestmusic.music.ui.screens.wrapped.WrappedConstants
+import com.nestmusic.music.ui.screens.wrapped.WrappedStyle
+import com.nestmusic.music.ui.screens.wrapped.components.Reveal
+import com.nestmusic.music.ui.screens.wrapped.components.WrappedBackdrop
+import com.nestmusic.music.ui.screens.wrapped.components.WrappedPage
 
 @Composable
-fun ConclusionPage(onClose: () -> Unit) {
-    Box(modifier = Modifier.fillMaxSize()) {
-        AnimatedBackground(elementCount = 30, shapeTypes = listOf(ShapeType.Circle, ShapeType.Line))
-        Column(
-            modifier = Modifier.fillMaxSize(),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally
+fun ConclusionPage(
+    isVisible: Boolean,
+    onClose: () -> Unit,
+) {
+    WrappedBackdrop(topBiased = true) {
+        WrappedPage(
+            eyebrow = stringResource(R.string.wrapped_eyebrow_end),
+            visible = isVisible,
         ) {
-            Icon(
-                painter = painterResource(id = R.drawable.nest_logo_mark),
-                contentDescription = stringResource(R.string.wrapped_logo_content_description),
-                modifier = Modifier.size(96.dp),
-                tint = Color.White
-            )
-            Spacer(modifier = Modifier.height(24.dp))
-            Text(
-                text = stringResource(R.string.wrapped_thank_you),
-                style = TextStyle(
-                    fontSize = 28.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color.White
+            Spacer(Modifier.height(28.dp))
+
+            Reveal(visible = isVisible, delayMillis = 60) {
+                Icon(
+                    painter = painterResource(R.drawable.nest_logo_mark),
+                    contentDescription = stringResource(R.string.wrapped_logo_content_description),
+                    tint = WrappedStyle.Ink,
+                    modifier = Modifier.size(44.dp),
                 )
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = stringResource(R.string.wrapped_special_thanks),
-                style = TextStyle(
-                    fontSize = 16.sp,
-                    color = Color.Gray
-                )
-            )
-            Spacer(modifier = Modifier.height(48.dp))
-            Button(
-                onClick = onClose,
-                shape = CircleShape,
-                colors = ButtonDefaults.buttonColors(containerColor = Color.White)
-            ) {
+            }
+
+            Spacer(Modifier.height(24.dp))
+
+            Reveal(visible = isVisible, delayMillis = 140) {
                 Text(
-                    text = stringResource(R.string.wrapped_close),
-                    style = TextStyle(
-                        color = Color.Black,
-                        fontWeight = FontWeight.Bold
-                    )
+                    text = stringResource(R.string.wrapped_thank_you),
+                    style = WrappedStyle.title().copy(fontSize = 28.sp),
+                    textAlign = TextAlign.Center,
+                )
+            }
+
+            Spacer(Modifier.height(10.dp))
+
+            Reveal(visible = isVisible, delayMillis = 200) {
+                Text(
+                    text = stringResource(R.string.wrapped_special_thanks),
+                    style = WrappedStyle.caption().copy(textAlign = TextAlign.Center),
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                )
+            }
+
+            Spacer(Modifier.height(12.dp))
+
+            Reveal(visible = isVisible, delayMillis = 250) {
+                Text(
+                    text = stringResource(R.string.wrapped_recap_hint, WrappedConstants.YEAR.toString()),
+                    style = WrappedStyle.caption().copy(textAlign = TextAlign.Center, fontSize = 12.sp),
+                )
+            }
+
+            Spacer(Modifier.height(34.dp))
+
+            Reveal(visible = isVisible, delayMillis = 320) {
+                WrappedPrimaryButton(
+                    label = stringResource(R.string.wrapped_close),
+                    onClick = onClose,
                 )
             }
         }
