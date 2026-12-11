@@ -26,4 +26,12 @@ def annotation(message: str) -> str:
 
 
 if __name__ == "__main__":
-    print(annotation(failure_message(Path(sys.argv[1]).read_text(errors="replace"))))
+    message = failure_message(Path(sys.argv[1]).read_text(errors="replace"))
+    # GitHub also truncates individual annotation messages. Split below that limit, while staying
+    # below the per-step error-annotation count limit (the process-exit annotation uses one slot).
+    remaining = message
+    for _ in range(8):
+        if not remaining:
+            break
+        chunk, remaining = remaining[:3000], remaining[3000:]
+        print(annotation(chunk))

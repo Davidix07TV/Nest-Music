@@ -7,7 +7,6 @@ package com.nestmusic.music.ui.theme
 
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
 
 /**
@@ -53,14 +52,14 @@ object NestCorners {
     val sheet = 28.dp
 
     @Composable
-    fun coverShape(): Shape = RoundedCornerShape(cover)
+    fun coverShape(): RoundedCornerShape = RoundedCornerShape(cover)
 
     @Composable
-    fun rowShape(): Shape = RoundedCornerShape(row)
+    fun rowShape(): RoundedCornerShape = RoundedCornerShape(row)
 
     @Composable
-    fun cardShape(): Shape = RoundedCornerShape(card)
+    fun cardShape(): RoundedCornerShape = RoundedCornerShape(card)
 
     @Composable
-    fun sheetShape(): Shape = RoundedCornerShape(sheet)
+    fun sheetShape(): RoundedCornerShape = RoundedCornerShape(sheet)
 }

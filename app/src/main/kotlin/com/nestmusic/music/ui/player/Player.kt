@@ -118,6 +118,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.DialogProperties
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -187,6 +188,7 @@ import com.nestmusic.music.ui.screens.settings.DarkMode
 import com.nestmusic.music.ui.theme.LocalAppleMusicAppearance
 import com.nestmusic.music.ui.theme.LocalOriginalPlayerAppearance
 import com.nestmusic.music.ui.theme.NestRaspberry
+import com.nestmusic.music.ui.theme.NestSpacing
 import com.nestmusic.music.ui.theme.NestViolet
 import com.nestmusic.music.ui.theme.PlayerColorExtractor
 import com.nestmusic.music.ui.theme.PlayerSliderColors

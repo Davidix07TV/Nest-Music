@@ -41,8 +41,8 @@ private fun WrappedTopListPage(
     size: Int,
     isVisible: Boolean,
     emptyRes: Int,
-    row: @Composable (index: Int) -> Unit,
     topBiased: Boolean,
+    row: @Composable (index: Int) -> Unit,
 ) {
     WrappedBackdrop(topBiased = topBiased) {
         WrappedPage(
