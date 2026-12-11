@@ -125,8 +125,7 @@ jobs:
           set -o pipefail
           ./gradlew --console=plain assembleFossRelease --warning-mode summary 2>&1 | tee gradle-build.log || status=$?
           if [ "${status:-0}" -ne 0 ]; then
-            echo "::error::assembleFossRelease failed — error lines:"
-            { grep -E "^e: |^FAILURE:|What went wrong|^Caused by:|^> " gradle-build.log || tail -30 gradle-build.log; } | tail -60 | sed 's/^/::error::/'
+            python3 .github/scripts/report_gradle_failure.py gradle-build.log
             exit "$status"
           fi
         env:
