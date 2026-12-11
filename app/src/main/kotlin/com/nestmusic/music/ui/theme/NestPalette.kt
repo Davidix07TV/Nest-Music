@@ -8,18 +8,24 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 
 /**
- * Apple Music / iOS 26 OLED dark & crisp light color schemes.
- * Pure neutral charcoal/black surfaces let album covers and Liquid Glass take center stage,
- * paired with #FA2D48 Apple Music Red interactive accents.
+ * Nest Music colour system.
+ *
+ * A true-black dark theme whose only chromatic voice is the crimson accent: artwork and type
+ * carry the identity, not decoration. Neutrals are deliberately narrow (six steps, 2-3% apart)
+ * so cards never turn into grey mush, and the accent is reserved for action, so a screen reads
+ * at a glance instead of glowing everywhere.
+ *
+ * Blue replaces red for links and secondary emphasis: crimson on a mid-grey surface falls below
+ * 4.5:1, blue holds its contrast at the same weight.
  */
 private val OledBlack = Color(0xFF000000)
-private val SurfaceLowestDark = Color(0xFF070708)
-private val SurfaceLowDark = Color(0xFF0E0E10)
-private val SurfaceDark = Color(0xFF161618)
-private val SurfaceHighDark = Color(0xFF1C1C1E)
-private val SurfaceHighestDark = Color(0xFF2C2C2E)
+private val SurfaceLowestDark = Color(0xFF040405)
+private val SurfaceLowDark = Color(0xFF0B0B0D)
+private val SurfaceDark = Color(0xFF121214)
+private val SurfaceHighDark = Color(0xFF191A1D)
+private val SurfaceHighestDark = Color(0xFF232427)
 private val InkLight = Color(0xFFFFFFFF)
-private val InkMutedDark = Color(0xFF98989F)
+private val InkMutedDark = Color(0xFF9A9AA0)
 
 private val PaperLight = Color(0xFFFFFFFF)
 private val GroupedLight = Color(0xFFF2F2F7)
@@ -32,9 +38,9 @@ private val NestDarkScheme = darkColorScheme(
     primaryContainer = Color(0xFF3A1018),
     onPrimaryContainer = Color(0xFFFFD9DE),
     inversePrimary = NestAppleRedLight,
-    secondary = NestAppleRed,
-    onSecondary = Color.White,
-    secondaryContainer = Color(0xFF2C2C2E),
+    secondary = Color(0xFF8E8E95),
+    onSecondary = Color(0xFF111114),
+    secondaryContainer = Color(0xFF232427),
     onSecondaryContainer = Color.White,
     tertiary = Color(0xFF0A84FF),
     onTertiary = Color.White,
@@ -53,10 +59,10 @@ private val NestDarkScheme = darkColorScheme(
     onError = Color.White,
     errorContainer = Color(0xFF4F1210),
     onErrorContainer = Color(0xFFFFDAD6),
-    outline = Color(0xFF48484A),
-    outlineVariant = Color(0xFF2C2C2E),
+    outline = Color(0xFF3A3B3F),
+    outlineVariant = Color(0xFF26272A),
     scrim = Color.Black,
-    surfaceBright = Color(0xFF343438),
+    surfaceBright = Color(0xFF2B2C30),
     surfaceDim = OledBlack,
     surfaceContainerLowest = SurfaceLowestDark,
     surfaceContainerLow = SurfaceLowDark,
@@ -65,13 +71,37 @@ private val NestDarkScheme = darkColorScheme(
     surfaceContainerHighest = SurfaceHighestDark,
 )
 
+/**
+ * The Apple Music Now Playing palette: the neutral ramp and red secondary this app shipped before
+ * the Nest redesign.
+ *
+ * Only `AppleMusicPlayer` and the `ui/player/nest` components it draws use it, through
+ * `nestColorScheme(appleMusicPlayer = true)`. Everything else keeps [NestDarkScheme].
+ */
+private val AppleMusicDarkScheme =
+    NestDarkScheme.copy(
+        secondary = NestAppleRed,
+        onSecondary = Color.White,
+        secondaryContainer = Color(0xFF2C2C2E),
+        surfaceVariant = Color(0xFF1C1C1E),
+        onSurfaceVariant = Color(0xFF98989F),
+        outline = Color(0xFF48484A),
+        outlineVariant = Color(0xFF2C2C2E),
+        surfaceBright = Color(0xFF343438),
+        surfaceContainerLowest = Color(0xFF070708),
+        surfaceContainerLow = Color(0xFF0E0E10),
+        surfaceContainer = Color(0xFF161618),
+        surfaceContainerHigh = Color(0xFF1C1C1E),
+        surfaceContainerHighest = Color(0xFF2C2C2E),
+    )
+
 private val NestLightScheme = lightColorScheme(
     primary = NestAppleRed,
     onPrimary = Color.White,
     primaryContainer = Color(0xFFFFE2E6),
     onPrimaryContainer = Color(0xFF3D000B),
     inversePrimary = NestAppleRedLight,
-    secondary = NestAppleRed,
+    secondary = Color(0xFF6E6E73),
     onSecondary = Color.White,
     secondaryContainer = Color(0xFFEBEBF0),
     onSecondaryContainer = InkDark,
@@ -104,12 +134,26 @@ private val NestLightScheme = lightColorScheme(
     surfaceContainerHighest = Color(0xFFE0E0E6),
 )
 
+/** Apple Music player, light theme: the pre-redesign red secondary, nothing else differs. */
+private val AppleMusicLightScheme = NestLightScheme.copy(secondary = NestAppleRed)
+
 fun nestColorScheme(
     darkTheme: Boolean,
     accent: Color,
     pureBlack: Boolean,
+    /**
+     * Apple Music Now Playing only. Selects the pre-redesign dark ramp for that screen; the rest of
+     * the app must leave it false.
+     */
+    appleMusicPlayer: Boolean = false,
 ): ColorScheme {
-    val base = if (darkTheme) NestDarkScheme else NestLightScheme
+    val base =
+        when {
+            appleMusicPlayer && darkTheme -> AppleMusicDarkScheme
+            appleMusicPlayer -> AppleMusicLightScheme
+            darkTheme -> NestDarkScheme
+            else -> NestLightScheme
+        }
     val tinted = if (isDesignedAccent(accent)) {
         base
     } else {
@@ -128,12 +172,16 @@ fun nestColorScheme(
             surface = Color.Black,
             background = Color.Black,
             surfaceDim = Color.Black,
+            // Pure black only collapses the base surface; the container steps stay on the same
+            // six-step neutral ramp as the regular dark theme.
+            // The Apple Music player predates the Nest ramp, so its pure-black variant keeps the
+            // original container steps instead of the ones the rest of the app now uses.
             surfaceContainerLowest = Color.Black,
-            surfaceContainerLow = Color(0xFF0A0A0C),
-            surfaceContainer = Color(0xFF121214),
-            surfaceContainerHigh = Color(0xFF1A1A1D),
-            surfaceContainerHighest = Color(0xFF242428),
-            surfaceBright = Color(0xFF2C2C30),
+            surfaceContainerLow = if (appleMusicPlayer) Color(0xFF0A0A0C) else SurfaceLowDark,
+            surfaceContainer = if (appleMusicPlayer) Color(0xFF121214) else SurfaceDark,
+            surfaceContainerHigh = if (appleMusicPlayer) Color(0xFF1A1A1D) else SurfaceHighDark,
+            surfaceContainerHighest = if (appleMusicPlayer) Color(0xFF242428) else SurfaceHighestDark,
+            surfaceBright = if (appleMusicPlayer) Color(0xFF2C2C30) else Color(0xFF2B2C30),
         )
     } else {
         tinted

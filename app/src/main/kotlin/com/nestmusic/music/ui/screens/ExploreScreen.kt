@@ -5,8 +5,10 @@
 
 package com.nestmusic.music.ui.screens
 
+import com.nestmusic.music.ui.component.shimmer.SkeletonBlock
+import com.nestmusic.music.ui.component.shimmer.CoverShape
+import com.nestmusic.music.ui.theme.NestSpacing
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.layout.Arrangement
@@ -35,7 +37,6 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -49,7 +50,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
@@ -133,10 +133,11 @@ fun ExploreScreen(
             if (isChartsLoading || chartsPage == null || explorePage == null) {
                 ShimmerHost {
                     TextPlaceholder(
-                        height = 36.dp,
+                        height = 22.dp,
+                        shape = MaterialTheme.shapes.small,
                         modifier =
                             Modifier
-                                .padding(12.dp)
+                                .padding(start = NestSpacing.gutter, top = 22.dp, bottom = 14.dp)
                                 .fillMaxWidth(0.5f),
                     )
                     BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
@@ -145,7 +146,7 @@ fun ExploreScreen(
 
                         LazyHorizontalGrid(
                             rows = GridCells.Fixed(4),
-                            contentPadding = PaddingValues(start = 4.dp),
+                            contentPadding = PaddingValues(horizontal = NestSpacing.gutter),
                             modifier =
                                 Modifier
                                     .fillMaxWidth()
@@ -159,32 +160,27 @@ fun ExploreScreen(
                                             .padding(8.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
-                                    Box(
-                                        modifier =
-                                            Modifier
-                                                .size(ListItemHeight - 16.dp)
-                                                .clip(RoundedCornerShape(4.dp))
-                                                .background(MaterialTheme.colorScheme.onSurface),
+                                    SkeletonBlock(
+                                        modifier = Modifier.size(ListItemHeight - 16.dp),
+                                        shape = CoverShape,
                                     )
                                     Spacer(modifier = Modifier.width(8.dp))
                                     Column(
                                         modifier = Modifier.fillMaxHeight(),
                                         verticalArrangement = Arrangement.Center,
                                     ) {
-                                        Box(
+                                        SkeletonBlock(
                                             modifier =
                                                 Modifier
                                                     .height(16.dp)
-                                                    .width(120.dp)
-                                                    .background(MaterialTheme.colorScheme.onSurface),
+                                                    .width(120.dp),
                                         )
                                         Spacer(modifier = Modifier.height(8.dp))
-                                        Box(
+                                        SkeletonBlock(
                                             modifier =
                                                 Modifier
                                                     .height(12.dp)
-                                                    .width(80.dp)
-                                                    .background(MaterialTheme.colorScheme.onSurface),
+                                                    .width(80.dp),
                                         )
                                     }
                                 }
@@ -193,10 +189,11 @@ fun ExploreScreen(
                     }
 
                     TextPlaceholder(
-                        height = 36.dp,
+                        height = 22.dp,
+                        shape = MaterialTheme.shapes.small,
                         modifier =
                             Modifier
-                                .padding(vertical = 12.dp, horizontal = 12.dp)
+                                .padding(start = NestSpacing.gutter, top = 20.dp, bottom = 12.dp)
                                 .width(250.dp),
                     )
                     Row {
@@ -206,10 +203,11 @@ fun ExploreScreen(
                     }
 
                     TextPlaceholder(
-                        height = 36.dp,
+                        height = 22.dp,
+                        shape = MaterialTheme.shapes.small,
                         modifier =
                             Modifier
-                                .padding(vertical = 12.dp, horizontal = 12.dp)
+                                .padding(start = NestSpacing.gutter, top = 20.dp, bottom = 12.dp)
                                 .width(250.dp),
                     )
                     Row {
@@ -219,10 +217,11 @@ fun ExploreScreen(
                     }
 
                     TextPlaceholder(
-                        height = 36.dp,
+                        height = 22.dp,
+                        shape = MaterialTheme.shapes.small,
                         modifier =
                             Modifier
-                                .padding(vertical = 12.dp, horizontal = 12.dp)
+                                .padding(start = NestSpacing.gutter, top = 20.dp, bottom = 12.dp)
                                 .width(250.dp),
                     )
                     repeat(4) {

@@ -21,7 +21,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import com.nestmusic.music.ui.theme.NestSunsetBrush
 import com.nestmusic.music.ui.theme.coverShape
 import com.nestmusic.music.ui.theme.useNestUi
 
@@ -53,18 +52,18 @@ fun RandomizeGridItem(
             modifier
                 .aspectRatio(1f)
                 .clip(coverShape())
-                .then(
+                .background(
                     if (nestUi) {
-                        Modifier.background(NestSunsetBrush)
+                        MaterialTheme.colorScheme.surfaceContainerHigh
                     } else {
-                        Modifier.background(MaterialTheme.colorScheme.secondaryContainer)
+                        MaterialTheme.colorScheme.secondaryContainer
                     },
                 )
                 .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         // Die Dots (5-pattern)
-        val dotColor = if (nestUi) Color.White else MaterialTheme.colorScheme.onSecondaryContainer
+        val dotColor = if (nestUi) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSecondaryContainer
         val dotSize = 14.dp
         val padding = 24.dp
 

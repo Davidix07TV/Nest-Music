@@ -17,7 +17,6 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -29,6 +28,7 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.clickable
@@ -57,6 +57,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.selection.LocalTextSelectionColors
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -64,6 +65,7 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.ProvideTextStyle
@@ -71,6 +73,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -115,7 +118,6 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.DialogProperties
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -173,6 +175,7 @@ import com.nestmusic.music.ui.component.GlassBackdrop
 import com.nestmusic.music.ui.component.LocalBottomSheetPageState
 import com.nestmusic.music.ui.component.LocalMenuState
 import com.nestmusic.music.ui.component.Lyrics
+import com.nestmusic.music.ui.component.PlayerAppearanceTheme
 import com.nestmusic.music.ui.component.PlayerSliderTrack
 import com.nestmusic.music.ui.component.ResizableIconButton
 import com.nestmusic.music.ui.component.SquigglySlider
@@ -181,13 +184,13 @@ import com.nestmusic.music.ui.component.liquidGlass
 import com.nestmusic.music.ui.component.rememberBottomSheetState
 import com.nestmusic.music.ui.menu.PlayerMenu
 import com.nestmusic.music.ui.screens.settings.DarkMode
+import com.nestmusic.music.ui.theme.LocalAppleMusicAppearance
+import com.nestmusic.music.ui.theme.LocalOriginalPlayerAppearance
 import com.nestmusic.music.ui.theme.NestRaspberry
-import com.nestmusic.music.ui.theme.NestSunsetBrush
-import com.nestmusic.music.ui.theme.NestTangerine
 import com.nestmusic.music.ui.theme.NestViolet
 import com.nestmusic.music.ui.theme.PlayerColorExtractor
-import com.nestmusic.music.ui.theme.useNestUi
 import com.nestmusic.music.ui.theme.PlayerSliderColors
+import com.nestmusic.music.ui.theme.useNestUi
 import com.nestmusic.music.ui.utils.ShowMediaInfo
 import com.nestmusic.music.ui.utils.ShowOffsetDialog
 import com.nestmusic.music.utils.dataStore
@@ -232,11 +235,43 @@ fun BottomSheetPlayer(
     // hands over here rather than threading a flag through every branch below.
     val (playerStyle, _) = rememberEnumPreference(PlayerStyleKey, PlayerStyle.APPLE_MUSIC)
     if (playerStyle == PlayerStyle.APPLE_MUSIC) {
-        AppleMusicPlayer(
-            state = state,
-            navController = navController,
-            modifier = modifier,
-        )
+        // Capture the app theme BEFORE entering the Apple scope. Only the collapsed mini-player
+        // restores it; expanded controls, lyrics, queue and dialogs stay in the original theme.
+        val appColors = MaterialTheme.colorScheme
+        val appTypography = MaterialTheme.typography
+        val appShapes = MaterialTheme.shapes
+        val appTextStyle = LocalTextStyle.current
+        val appSelectionColors = LocalTextSelectionColors.current
+        val appIndication = LocalIndication.current
+        val appMenuState = LocalMenuState.current
+        val appPageState = LocalBottomSheetPageState.current
+        val original = LocalAppleMusicAppearance.current
+
+        PlayerAppearanceTheme(original) {
+            AppleMusicPlayer(
+                state = state,
+                navController = navController,
+                modifier = modifier,
+                miniPlayerTheme = { content ->
+                    MaterialTheme(
+                        colorScheme = appColors,
+                        typography = appTypography,
+                        shapes = appShapes,
+                    ) {
+                        // Restore caller overrides too, while keeping sheet/backdrop/service locals.
+                        CompositionLocalProvider(
+                            LocalOriginalPlayerAppearance provides false,
+                            LocalMenuState provides appMenuState,
+                            LocalBottomSheetPageState provides appPageState,
+                            LocalTextStyle provides appTextStyle,
+                            LocalTextSelectionColors provides appSelectionColors,
+                            LocalIndication provides appIndication,
+                            content = content,
+                        )
+                    }
+                },
+            )
+        }
         return
     }
 
@@ -987,13 +1022,26 @@ fun BottomSheetPlayer(
             )
         },
     ) {
-        val controlsContent: @Composable ColumnScope.(MediaMetadata) -> Unit = { mediaMetadata ->
-            val playPauseRoundness by animateDpAsState(
-                targetValue = if (useNestUi() || !isPlaying) 36.dp else 24.dp,
-                animationSpec = tween(durationMillis = 90, easing = LinearEasing),
-                label = "playPauseRoundness",
-            )
+        // One accent per screen, and one source for it: the theme primary, used by the transport
+        // as well as by the nested player controls. Nothing here hard-codes a palette entry.
+        val nestChrome = useNestUi()
+        val accentColor = MaterialTheme.colorScheme.primary
+        val onAccentColor = MaterialTheme.colorScheme.onPrimary
+        // Secondary actions sit on one neutral raised surface, so the page keeps a single accent.
+        val actionSurfaceColor =
+            if (nestChrome) {
+                MaterialTheme.colorScheme.surfaceContainerHighest
+            } else {
+                textButtonColor
+            }
+        val actionContentColor =
+            if (nestChrome) {
+                MaterialTheme.colorScheme.onSurface
+            } else {
+                iconButtonColor
+            }
 
+        val controlsContent: @Composable ColumnScope.(MediaMetadata) -> Unit = { mediaMetadata ->
             Row(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
@@ -1121,7 +1169,7 @@ fun BottomSheetPlayer(
                                     mediaMetadata.artists.forEachIndexed { index, artist ->
                                         val tag = "artist_${artist.id.orEmpty()}"
                                         pushStringAnnotation(tag = tag, annotation = artist.id.orEmpty())
-                                        withStyle(SpanStyle(color = TextBackgroundColor, fontSize = 16.sp)) {
+                                        withStyle(SpanStyle(color = TextBackgroundColor.copy(alpha = 0.72f))) {
                                             append(artist.name)
                                         }
                                         pop()
@@ -1139,8 +1187,14 @@ fun BottomSheetPlayer(
                                 var layoutResult by remember { mutableStateOf<TextLayoutResult?>(null) }
                                 var clickOffset by remember { mutableStateOf<Offset?>(null) }
                                 Text(
+                                    // Title and artist used to share one size: the artist now
+                                    // steps down a level, so the sheet has a real hierarchy.
                                     text = annotatedString,
-                                    style = MaterialTheme.typography.titleMedium.copy(color = TextBackgroundColor),
+                                    style =
+                                        MaterialTheme.typography.bodyMedium.copy(
+                                            color = TextBackgroundColor,
+                                            fontWeight = FontWeight.Medium,
+                                        ),
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
                                     onTextLayout = { layoutResult = it },
@@ -1229,7 +1283,7 @@ fun BottomSheetPlayer(
                     val middleShape = RoundedCornerShape(if (nestControls) 22.dp else 3.dp)
 
                     Row(
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(if (nestChrome) 8.dp else NestSpacing.rowGap),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         AnimatedContent(targetState = showInlineLyrics, label = "ShareButton") { showLyrics ->
@@ -1239,8 +1293,8 @@ fun BottomSheetPlayer(
                                     shape = shareShape,
                                     colors =
                                         IconButtonDefaults.filledIconButtonColors(
-                                            containerColor = textButtonColor,
-                                            contentColor = iconButtonColor,
+                                            containerColor = actionSurfaceColor,
+                                            contentColor = actionContentColor,
                                         ),
                                     modifier = Modifier.size(42.dp),
                                 ) {
@@ -1267,8 +1321,8 @@ fun BottomSheetPlayer(
                                     shape = shareShape,
                                     colors =
                                         IconButtonDefaults.filledIconButtonColors(
-                                            containerColor = textButtonColor,
-                                            contentColor = iconButtonColor,
+                                            containerColor = actionSurfaceColor,
+                                            contentColor = actionContentColor,
                                         ),
                                     modifier = Modifier.size(42.dp),
                                 ) {
@@ -1305,8 +1359,8 @@ fun BottomSheetPlayer(
                                     shape = favShape,
                                     colors =
                                         IconButtonDefaults.filledIconButtonColors(
-                                            containerColor = textButtonColor,
-                                            contentColor = iconButtonColor,
+                                            containerColor = actionSurfaceColor,
+                                            contentColor = actionContentColor,
                                         ),
                                     modifier = Modifier.size(42.dp),
                                 ) {
@@ -1325,8 +1379,8 @@ fun BottomSheetPlayer(
                                     shape = favShape,
                                     colors =
                                         IconButtonDefaults.filledIconButtonColors(
-                                            containerColor = textButtonColor,
-                                            contentColor = iconButtonColor,
+                                            containerColor = actionSurfaceColor,
+                                            contentColor = actionContentColor,
                                         ),
                                     modifier = Modifier.size(42.dp),
                                 ) {
@@ -1451,7 +1505,9 @@ fun BottomSheetPlayer(
                 }
             }
 
-            Spacer(Modifier.height(24.dp))
+            // The Nest sheet groups title block and seek bar a little tighter so the transport
+            // reads as one control cluster instead of three stacked bands.
+            Spacer(Modifier.height(if (nestChrome) 18.dp else 24.dp))
 
             when (sliderStyle) {
                 SliderStyle.DEFAULT -> {
@@ -1719,8 +1775,8 @@ fun BottomSheetPlayer(
                                 interactionSource = playPauseInteractionSource,
                                 colors =
                                     IconButtonDefaults.filledIconButtonColors(
-                                        containerColor = if (useNestUi()) NestTangerine else textButtonColor,
-                                        contentColor = if (useNestUi()) Color.White else iconButtonColor,
+                                        containerColor = if (useNestUi()) accentColor else textButtonColor,
+                                        contentColor = if (useNestUi()) onAccentColor else iconButtonColor,
                                     ),
                                 modifier =
                                     Modifier
@@ -1834,19 +1890,15 @@ fun BottomSheetPlayer(
 
                             Spacer(Modifier.width(8.dp))
 
-                            val nestPlayDisc = useNestUi() && playerBackground == PlayerBackgroundStyle.DEFAULT
+                            // In every background style — solid, blurred or gradient artwork — the
+                            // play disc is the single accent of the sheet and stays circular.
+                            val nestPlayDisc = useNestUi()
                             Box(
                                 modifier =
                                     Modifier
                                         .size(72.dp)
-                                        .clip(RoundedCornerShape(playPauseRoundness))
-                                        .then(
-                                            if (nestPlayDisc) {
-                                                Modifier.background(NestSunsetBrush)
-                                            } else {
-                                                Modifier.background(textButtonColor)
-                                            },
-                                        )
+                                        .clip(CircleShape)
+                                        .background(if (nestPlayDisc) accentColor else textButtonColor)
                                         .clickable {
                                             if (isListenTogetherGuest) {
                                                 playerConnection.toggleMute()
@@ -1884,7 +1936,7 @@ fun BottomSheetPlayer(
                                         ),
                                     contentDescription = null,
                                     colorFilter = ColorFilter.tint(
-                                        if (nestPlayDisc) Color.White else iconButtonColor,
+                                        if (nestPlayDisc) onAccentColor else iconButtonColor,
                                     ),
                                     modifier =
                                         Modifier

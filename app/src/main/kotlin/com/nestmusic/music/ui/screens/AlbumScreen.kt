@@ -6,7 +6,6 @@
 package com.nestmusic.music.ui.screens
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.background
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -29,7 +28,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -56,7 +54,6 @@ import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -98,8 +95,7 @@ import com.nestmusic.music.ui.utils.resize
 import com.nestmusic.music.utils.makeTimeString
 import com.nestmusic.music.utils.rememberPreference
 import com.nestmusic.music.viewmodels.AlbumViewModel
-import com.nestmusic.music.ui.theme.useNestUi
-import com.nestmusic.music.ui.theme.NestSunsetBrush
+import com.nestmusic.music.ui.theme.NestCorners
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -209,10 +205,9 @@ fun AlbumScreen(
                                 .size(240.dp)
                                 .shadow(
                                     elevation = 24.dp,
-                                    shape = RoundedCornerShape(3.dp),
-                                    spotColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.3f),
+                                    shape = NestCorners.cardShape(),
                                 ),
-                        shape = RoundedCornerShape(3.dp),
+                        shape = NestCorners.cardShape(),
                     ) {
                         AsyncImage(
                             model = albumWithSongs.album.thumbnailUrl?.resize(1080, 1080),
@@ -227,8 +222,8 @@ fun AlbumScreen(
                     // Album Name
                     Text(
                         text = albumWithSongs.album.title,
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.Bold,
+                        style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.SemiBold,
                         textAlign = TextAlign.Center,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
@@ -336,8 +331,7 @@ fun AlbumScreen(
                             }
                         }
 
-                        // Play Button - Larger primary circular button
-                        val nestUi = useNestUi()
+                        // Play Button - the single accent surface on the screen.
                         Surface(
                             onClick = {
                                 if (!isListenTogetherGuest) {
@@ -347,11 +341,9 @@ fun AlbumScreen(
                                     )
                                 }
                             },
-                            color = if (nestUi) Color.Transparent else MaterialTheme.colorScheme.primary,
+                            color = MaterialTheme.colorScheme.primary,
                             shape = CircleShape,
-                            modifier = Modifier
-                                .size(72.dp)
-                                .then(if (nestUi) Modifier.background(NestSunsetBrush) else Modifier),
+                            modifier = Modifier.size(64.dp),
                         ) {
                             Box(
                                 contentAlignment = Alignment.Center,
@@ -360,8 +352,8 @@ fun AlbumScreen(
                                 Icon(
                                     painter = painterResource(R.drawable.play),
                                     contentDescription = stringResource(R.string.play),
-                                    tint = if (nestUi) Color.White else MaterialTheme.colorScheme.onPrimary,
-                                    modifier = Modifier.size(32.dp),
+                                    tint = MaterialTheme.colorScheme.onPrimary,
+                                    modifier = Modifier.size(28.dp),
                                 )
                             }
                         }

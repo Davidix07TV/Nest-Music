@@ -39,7 +39,10 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.nestmusic.music.ui.theme.LocalAppleMusicAppearance
+import com.nestmusic.music.ui.theme.LocalOriginalPlayerAppearance
 import com.nestmusic.music.ui.theme.NestSunsetBrushHorizontal
+import com.nestmusic.music.ui.theme.PlayerAppearance
 import com.nestmusic.music.ui.theme.useNestUi
 
 val LocalMenuState = compositionLocalOf { MenuState() }
@@ -49,16 +52,38 @@ class MenuState(
     isVisible: Boolean = false,
     content: @Composable ColumnScope.() -> Unit = {},
 ) {
-    var isVisible by mutableStateOf(isVisible)
-    var content by mutableStateOf(content)
+    private var visible by mutableStateOf(isVisible)
+    private var sheetContent by mutableStateOf(content)
+    private var owner: MenuState? = null
+    private var launchAppearance: PlayerAppearance? = null
+
+    internal var appearance: PlayerAppearance? by mutableStateOf(null)
+        private set
+
+    var isVisible: Boolean
+        get() = owner?.isVisible ?: visible
+        set(value) { owner?.let { it.isVisible = value } ?: run { visible = value } }
+
+    var content: @Composable ColumnScope.() -> Unit
+        get() = owner?.content ?: sheetContent
+        set(value) { owner?.let { it.content = value } ?: run { sheetContent = value } }
+
+    // A scoped handle forwards to the same host: no second sheet, navigation or playback state.
+    internal fun scopedTo(appearance: PlayerAppearance): MenuState = MenuState().also {
+        it.owner = owner ?: this
+        it.launchAppearance = appearance
+    }
 
     fun show(content: @Composable ColumnScope.() -> Unit) {
-        isVisible = true
-        this.content = content
+        val target = owner ?: this
+        target.appearance = launchAppearance
+        target.content = content
+        target.isVisible = true
     }
 
     fun dismiss() {
         isVisible = false
+        // Retain the appearance through the closing animation. A subsequent unscoped show resets it.
     }
 }
 
@@ -122,10 +147,33 @@ fun AnimatedBottomSheet(
 fun BottomSheetMenu(
     modifier: Modifier = Modifier,
     state: MenuState,
+    background: Color = Color.Unspecified,
+) {
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = false)
+    val openedWithAppearance = state.appearance
+    // Keep the Apple origin, but follow live dark/pure-black/accent changes while the sheet is open.
+    val appearance = if (openedWithAppearance != null) {
+        LocalAppleMusicAppearance.current ?: openedWithAppearance
+    } else null
+    PlayerAppearanceTheme(appearance) {
+        BottomSheetMenuContent(
+            modifier = modifier,
+            state = state,
+            sheetState = sheetState,
+            background = if (background == Color.Unspecified) MaterialTheme.colorScheme.surface else background,
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun BottomSheetMenuContent(
+    modifier: Modifier = Modifier,
+    state: MenuState,
+    sheetState: SheetState,
     background: Color = MaterialTheme.colorScheme.surface,
 ) {
     val focusManager = LocalFocusManager.current
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = false)
 
     AnimatedBottomSheet(
         isVisible = state.isVisible,
@@ -138,16 +186,17 @@ fun BottomSheetMenu(
         contentColor = MaterialTheme.colorScheme.onSurface,
         dragHandle = {
             val nestUi = useNestUi()
+            val original = LocalOriginalPlayerAppearance.current
             Box(
                 modifier = Modifier
                     .padding(vertical = 12.dp)
-                    .size(width = if (nestUi) 48.dp else 40.dp, height = if (nestUi) 5.dp else 4.dp)
-                    .clip(RoundedCornerShape(if (nestUi) 3.dp else 2.dp))
+                    .size(width = if (original && nestUi) 48.dp else 40.dp, height = if (original && nestUi) 5.dp else 4.dp)
+                    .clip(if (original) RoundedCornerShape(if (nestUi) 3.dp else 2.dp) else RoundedCornerShape(100))
                     .then(
-                        if (nestUi) {
+                        if (original && nestUi) {
                             Modifier.background(NestSunsetBrushHorizontal)
                         } else {
-                            Modifier.background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f))
+                            Modifier.background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = if (!original && nestUi) 0.32f else 0.4f))
                         },
                     )
             )

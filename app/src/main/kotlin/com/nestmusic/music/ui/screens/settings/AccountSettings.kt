@@ -111,8 +111,8 @@ fun AccountSettings(
     Column(
         modifier = Modifier
             .background(MaterialTheme.colorScheme.surfaceContainer)
-            .padding(16.dp)
             .verticalScroll(rememberScrollState())
+            .padding(16.dp)
     ) {
         Row(
             modifier = Modifier

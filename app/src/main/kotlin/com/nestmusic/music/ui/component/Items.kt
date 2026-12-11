@@ -119,6 +119,9 @@ import com.nestmusic.music.db.entities.Song
 import com.nestmusic.music.extensions.toMediaItem
 import com.nestmusic.music.models.MediaMetadata
 import com.nestmusic.music.playback.queues.LocalAlbumRadio
+import com.nestmusic.music.ui.theme.LocalOriginalPlayerAppearance
+import com.nestmusic.music.ui.theme.NestCorners
+import com.nestmusic.music.ui.theme.NestSpacing
 import com.nestmusic.music.ui.theme.coverShape
 import com.nestmusic.music.ui.theme.useNestUi
 import com.nestmusic.music.ui.utils.resize
@@ -142,7 +145,9 @@ const val ActiveBoxAlpha = 0.6f
 /** Grid titles get a punchier weight in the new UI. */
 @Composable
 private fun gridTitleWeight(): FontWeight =
-    if (useNestUi()) FontWeight.ExtraBold else FontWeight.Bold
+    if (useNestUi()) {
+        if (LocalOriginalPlayerAppearance.current) FontWeight.ExtraBold else FontWeight.SemiBold
+    } else FontWeight.Bold
 
 @Composable
 fun currentGridThumbnailHeight(): Dp {
@@ -305,19 +310,33 @@ inline fun ListItem(
     isAvailable: Boolean = true,
 ) {
     val nestUi = useNestUi()
-    val itemRadius = if (nestUi) 18.dp else 8.dp
-    val rowHeight = if (nestUi) 74.dp else ListItemHeight
-    val rowShape = RoundedCornerShape(itemRadius)
+    val original = LocalOriginalPlayerAppearance.current
+    val rowHeight = if (nestUi) {
+        if (original) 74.dp else NestSpacing.listRowHeight
+    } else ListItemHeight
+    val rowShape = if (nestUi) {
+        if (original) RoundedCornerShape(18.dp) else NestCorners.rowShape()
+    } else RoundedCornerShape(8.dp)
+    // A 48dp cover in a 64dp row leaves 8dp above and below, so the gutter reads as a gutter and
+    // the cover stays optically centred instead of floating in the row.
+    val leadingInset = if (nestUi) 8.dp else 6.dp
+    val trailingInset = if (nestUi) 12.dp else 0.dp
+    // Nest rows are not cards: a hairline separator and a whisper of surface keep the list calm, so
+    // the covers and titles do the talking. Only the row that is actually playing gets a surface
+    // of its own, which makes "now playing" findable without scanning for a coloured icon.
     val nestSurface = if (nestUi) {
         Modifier
-            .padding(horizontal = 12.dp, vertical = 3.dp)
+            .padding(horizontal = if (original) 12.dp else 4.dp, vertical = if (original) 3.dp else 0.dp)
             .clip(rowShape)
             .background(
                 when {
-                    isActive && isSelected == true -> MaterialTheme.colorScheme.primary.copy(alpha = 0.28f)
-                    isActive -> MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
-                    isSelected == true -> MaterialTheme.colorScheme.primary.copy(alpha = 0.08f)
-                    else -> MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.72f)
+                    original && isActive && isSelected == true -> MaterialTheme.colorScheme.primary.copy(alpha = 0.28f)
+                    original && isActive -> MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
+                    original && isSelected == true -> MaterialTheme.colorScheme.primary.copy(alpha = 0.08f)
+                    original -> MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.72f)
+                    isActive -> MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)
+                    isSelected == true -> MaterialTheme.colorScheme.surfaceContainerHigh
+                    else -> Color.Transparent
                 }
             )
     } else {
@@ -351,7 +370,12 @@ inline fun ListItem(
         }
     ) {
         Box(
-            modifier = Modifier.padding(6.dp),
+            modifier = if (original) Modifier.padding(6.dp) else Modifier.padding(
+                start = leadingInset,
+                top = 6.dp,
+                bottom = 6.dp,
+                end = 8.dp,
+            ),
             contentAlignment = Alignment.Center
         ) {
             thumbnailContent()
@@ -362,7 +386,7 @@ inline fun ListItem(
                         .align(Alignment.Center)
                         .background(
                             Color.Black.copy(alpha = 0.25f),
-                            RoundedCornerShape(ThumbnailCornerRadius)
+                            RoundedCornerShape(if (LocalOriginalPlayerAppearance.current) 3.dp else ThumbnailCornerRadius)
                         )
                 ) {
                     Icon(
@@ -380,12 +404,17 @@ inline fun ListItem(
         Column(
             modifier = Modifier
                 .weight(1f)
-                .padding(horizontal = 6.dp)
+                .then(if (original) Modifier.padding(horizontal = 6.dp) else Modifier.padding(end = trailingInset))
         ) {
             Text(
                 text = title,
-                style = if (nestUi) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyMedium,
-                fontWeight = if (nestUi) FontWeight.SemiBold else FontWeight.Bold,
+                style = if (nestUi) {
+                    if (original) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleSmall
+                } else MaterialTheme.typography.bodyMedium,
+                fontWeight = if (nestUi) {
+                    if (original) FontWeight.SemiBold else FontWeight.Medium
+                } else FontWeight.Bold,
+                color = if (!original && nestUi && isActive) MaterialTheme.colorScheme.primary else Color.Unspecified,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -475,14 +504,21 @@ fun GridItem(
     fillMaxWidth: Boolean = false,
 ) {
     val gridHeight = currentGridThumbnailHeight()
+    val nestUi = useNestUi() && !LocalOriginalPlayerAppearance.current
+    // Carousels are built with systemBars-only padding, so the item owns the inset. In the Nest look
+    // the leading edge matches the screen gutter and the trailing edge gives the next card room to
+    // breathe; classic keeps its original symmetric 12dp.
+    val itemInset = 12.dp
     Column(
         modifier = if (fillMaxWidth) {
             modifier
-                .padding(12.dp)
+                .padding(horizontal = if (nestUi) NestSpacing.gutter else itemInset)
+                .padding(vertical = itemInset)
                 .fillMaxWidth()
         } else {
             modifier
-                .padding(12.dp)
+                .padding(horizontal = if (nestUi) NestSpacing.gutter else itemInset)
+                .padding(vertical = itemInset)
                 .width(gridHeight * thumbnailRatio)
         }
     ) {
@@ -498,9 +534,11 @@ fun GridItem(
             thumbnailContent()
         }
 
-        Spacer(modifier = Modifier.height(6.dp))
+        Spacer(modifier = Modifier.height(if (nestUi) 8.dp else 6.dp))
 
         title()
+
+        Spacer(modifier = Modifier.height(if (nestUi) 2.dp else 0.dp))
 
         Row(verticalAlignment = Alignment.CenterVertically) {
             badges()
@@ -614,7 +652,7 @@ fun SongListItem(
                      isSelected = isSelected,
                      isActive = isActive,
                      isPlaying = isPlaying,
-                     shape = RoundedCornerShape(ThumbnailCornerRadius),
+                     shape = RoundedCornerShape(if (LocalOriginalPlayerAppearance.current) 3.dp else ThumbnailCornerRadius),
                      modifier = Modifier.size(ListThumbnailSize)
                  )
              },
@@ -689,7 +727,7 @@ fun SongGridItem(
             thumbnailUrl = song.song.thumbnailUrl,
             isActive = isActive,
             isPlaying = isPlaying,
-            shape = RoundedCornerShape(ThumbnailCornerRadius),
+            shape = RoundedCornerShape(if (LocalOriginalPlayerAppearance.current) 3.dp else ThumbnailCornerRadius),
             modifier = Modifier.size(gridHeight)
         )
         if (!isActive) {
@@ -837,7 +875,7 @@ fun AlbumListItem(
             thumbnailUrl = album.album.thumbnailUrl,
             isActive = isActive,
             isPlaying = isPlaying,
-            shape = RoundedCornerShape(ThumbnailCornerRadius),
+            shape = RoundedCornerShape(if (LocalOriginalPlayerAppearance.current) 3.dp else ThumbnailCornerRadius),
             modifier = Modifier.size(ListThumbnailSize)
         )
     },
@@ -917,7 +955,7 @@ fun AlbumGridItem(
             thumbnailUrl = album.album.thumbnailUrl,
             isActive = isActive,
             isPlaying = isPlaying,
-            shape = RoundedCornerShape(ThumbnailCornerRadius),
+            shape = RoundedCornerShape(if (LocalOriginalPlayerAppearance.current) 3.dp else ThumbnailCornerRadius),
         )
 
         AlbumPlayButton(
@@ -1012,7 +1050,7 @@ fun PlaylistListItem(
                     modifier = Modifier.size(ListThumbnailSize / 2)
                 )
             },
-            shape = RoundedCornerShape(ThumbnailCornerRadius)
+            shape = RoundedCornerShape(if (LocalOriginalPlayerAppearance.current) 3.dp else ThumbnailCornerRadius)
         )
     },
     trailingContent = trailingContent,
@@ -1117,7 +1155,7 @@ fun PlaylistGridItem(
                     )
                 }
             },
-            shape = RoundedCornerShape(ThumbnailCornerRadius)
+            shape = RoundedCornerShape(if (LocalOriginalPlayerAppearance.current) 3.dp else ThumbnailCornerRadius)
         )
     },
     fillMaxWidth = fillMaxWidth,
@@ -1166,7 +1204,7 @@ fun MediaMetadataListItem(
                 isSelected = isSelected,
                 isActive = isActive,
                 isPlaying = isPlaying,
-                shape = RoundedCornerShape(ThumbnailCornerRadius),
+                shape = RoundedCornerShape(if (LocalOriginalPlayerAppearance.current) 3.dp else ThumbnailCornerRadius),
                 modifier = Modifier.size(ListThumbnailSize)
             )
         },
@@ -1236,7 +1274,7 @@ fun YouTubeListItem(
                     isSelected = isSelected,
                     isActive = isActive,
                     isPlaying = isPlaying,
-                    shape = if (item is ArtistItem) CircleShape else RoundedCornerShape(ThumbnailCornerRadius),
+                    shape = if (item is ArtistItem) CircleShape else RoundedCornerShape(if (LocalOriginalPlayerAppearance.current) 3.dp else ThumbnailCornerRadius),
                     modifier = Modifier.size(ListThumbnailSize)
                 )
             },
@@ -1329,7 +1367,7 @@ fun YouTubeGridItem(
             thumbnailUrl = item.thumbnail,
             isActive = isActive,
             isPlaying = isPlaying,
-            shape = if (item is ArtistItem) CircleShape else RoundedCornerShape(ThumbnailCornerRadius),
+            shape = if (item is ArtistItem) CircleShape else RoundedCornerShape(if (LocalOriginalPlayerAppearance.current) 3.dp else ThumbnailCornerRadius),
         )
 
         if (item is SongItem && !isActive) {
@@ -1395,7 +1433,7 @@ fun LocalSongsGrid(
             thumbnailUrl = thumbnailUrl,
             isActive = isActive,
             isPlaying = isPlaying,
-            shape = RoundedCornerShape(ThumbnailCornerRadius),
+            shape = RoundedCornerShape(if (LocalOriginalPlayerAppearance.current) 3.dp else ThumbnailCornerRadius),
             modifier = if (fillMaxWidth) Modifier.fillMaxWidth() else Modifier,
             showCenterPlay = true,
             playButtonVisible = false
@@ -1479,7 +1517,7 @@ fun LocalAlbumsGrid(
             thumbnailUrl = thumbnailUrl,
             isActive = isActive,
             isPlaying = isPlaying,
-            shape = RoundedCornerShape(ThumbnailCornerRadius),
+            shape = RoundedCornerShape(if (LocalOriginalPlayerAppearance.current) 3.dp else ThumbnailCornerRadius),
             modifier = if (fillMaxWidth) Modifier.fillMaxWidth() else Modifier,
             showCenterPlay = false,
             playButtonVisible = true

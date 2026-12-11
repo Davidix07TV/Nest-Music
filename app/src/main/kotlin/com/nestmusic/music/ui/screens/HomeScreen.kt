@@ -43,10 +43,8 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -82,9 +80,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.Font
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -125,7 +120,6 @@ import com.nestmusic.music.db.entities.Artist
 import com.nestmusic.music.db.entities.LocalItem
 import com.nestmusic.music.db.entities.Playlist
 import com.nestmusic.music.db.entities.PlaylistEntity
-import com.nestmusic.music.db.entities.PlaylistSongMap
 import com.nestmusic.music.db.entities.Song
 import com.nestmusic.music.extensions.toMediaItem
 import com.nestmusic.music.models.toMediaMetadata
@@ -136,10 +130,13 @@ import com.nestmusic.music.playback.queues.YouTubeQueue
 import com.nestmusic.music.ui.component.AlbumGridItem
 import com.nestmusic.music.ui.component.ArtistGridItem
 import com.nestmusic.music.ui.component.ChipsRow
+import com.nestmusic.music.ui.screens.wrapped.WrappedConstants
+import com.nestmusic.music.ui.screens.wrapped.WrappedHomeCard
 import com.nestmusic.music.ui.component.HideOnScrollFAB
 import com.nestmusic.music.ui.component.LocalBottomSheetPageState
 import com.nestmusic.music.ui.component.LocalMenuState
 import com.nestmusic.music.ui.component.NestHomeHero
+import com.nestmusic.music.ui.theme.NestSpacing
 import com.nestmusic.music.ui.component.NavigationTitle
 import com.nestmusic.music.ui.component.RandomizeGridItem
 import com.nestmusic.music.ui.component.SongGridItem
@@ -160,9 +157,7 @@ import com.nestmusic.music.ui.menu.YouTubeSongMenu
 import com.nestmusic.music.ui.theme.useNestUi
 import com.nestmusic.music.ui.utils.SnapLayoutInfoProvider
 import com.nestmusic.music.ui.utils.resize
-import com.nestmusic.music.utils.joinByBullet
 import com.nestmusic.music.utils.joinToArtistString
-import com.nestmusic.music.utils.makeTimeString
 import com.nestmusic.music.utils.rememberEnumPreference
 import com.nestmusic.music.utils.rememberPreference
 import com.nestmusic.music.viewmodels.CommunityPlaylistItem
@@ -758,16 +753,17 @@ fun HomeScreen(
         }
     }
 
-    val foundInSettings = stringResource(R.string.found_in_settings_content)
+    // Leaving Wrapped marks the year as seen, so the card does not come back on its own.
     LaunchedEffect(wrappedDismissed) {
         if (wrappedDismissed) {
             viewModel.markWrappedAsSeen()
-            scope.launch {
-                snackbarHostState.showSnackbar(foundInSettings)
-            }
             backStackEntry?.savedStateHandle?.set("wrapped_seen", false) // Reset the value
         }
     }
+
+    // Dismissing the card is silent apart from one short hint: Wrapped is not lost, it just
+    // stops asking.
+    val wrappedDismissedHint = stringResource(R.string.wrapped_card_dismissed)
 
     LaunchedEffect(scrollToTop?.value) {
         if (scrollToTop?.value == true) {
@@ -1186,7 +1182,12 @@ fun HomeScreen(
                             onSearch = { navController.navigate(Screens.Search.route) },
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(start = 16.dp, top = 4.dp, end = 16.dp, bottom = 6.dp),
+                                .padding(
+                                    start = NestSpacing.gutter,
+                                    top = 8.dp,
+                                    end = NestSpacing.gutter,
+                                    bottom = 4.dp,
+                                ),
                         )
                     }
                 }
@@ -1210,7 +1211,7 @@ fun HomeScreen(
                                         .only(WindowInsetsSides.Horizontal)
                                         .asPaddingValues(),
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                                modifier = Modifier.padding(horizontal = NestSpacing.gutter, vertical = 8.dp),
                             ) {
                                 items(5) {
                                     TextPlaceholder(
@@ -1384,64 +1385,25 @@ fun HomeScreen(
                 }
 
                 if (selectedChip == null) {
+                    // Wrapped is offered once per year, as a quiet card. Dismissing it here
+                    // (or finishing the flow) remembers the year, so it never comes back on
+                    // its own; Settings → Content can replay it at any time.
                     item(key = "wrapped_card") {
                         AnimatedVisibility(visible = shouldShowWrappedCard) {
-                            Card(
-                                modifier =
-                                    Modifier
-                                        .fillMaxWidth()
-                                        .padding(16.dp),
-                                colors =
-                                    CardDefaults.cardColors(
-                                        containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                                    ),
-                            ) {
-                                Box(
-                                    modifier =
-                                        Modifier
-                                            .fillMaxWidth(),
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    if (isWrappedDataReady) {
-                                        val bbhFont =
-                                            try {
-                                                FontFamily(Font(R.font.bbh_bartle_regular))
-                                            } catch (e: Exception) {
-                                                FontFamily.Default
-                                            }
-                                        Column(
-                                            modifier = Modifier.padding(16.dp),
-                                            horizontalAlignment = Alignment.CenterHorizontally,
-                                            verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
-                                        ) {
-                                            Text(
-                                                text = stringResource(R.string.wrapped_ready_title),
-                                                style =
-                                                    MaterialTheme.typography.headlineLarge.copy(
-                                                        fontFamily = bbhFont,
-                                                        textAlign = TextAlign.Center,
-                                                    ),
-                                            )
-                                            Spacer(modifier = Modifier.height(8.dp))
-                                            Text(
-                                                text = stringResource(R.string.wrapped_ready_subtitle),
-                                                style =
-                                                    MaterialTheme.typography.bodyLarge.copy(
-                                                        textAlign = TextAlign.Center,
-                                                    ),
-                                            )
-                                            Spacer(modifier = Modifier.height(16.dp))
-                                            Button(onClick = {
-                                                navController.navigate("wrapped")
-                                            }) {
-                                                Text(stringResource(R.string.open))
-                                            }
-                                        }
-                                    } else {
-                                        ContainedLoadingIndicator()
+                            WrappedHomeCard(
+                                year = WrappedConstants.YEAR,
+                                isDataReady = isWrappedDataReady,
+                                onOpen = {
+                                    viewModel.markWrappedAsSeen()
+                                    navController.navigate("wrapped")
+                                },
+                                onDismiss = {
+                                    viewModel.markWrappedAsSeen()
+                                    scope.launch {
+                                        snackbarHostState.showSnackbar(wrappedDismissedHint)
                                     }
-                                }
-                            }
+                                },
+                            )
                         }
                     }
                 }
@@ -2497,10 +2459,11 @@ fun HomeScreen(
                         ) {
                             repeat(2) {
                                 TextPlaceholder(
-                                    height = 36.dp,
+                                    height = 22.dp,
+                                    shape = MaterialTheme.shapes.small,
                                     modifier =
                                         Modifier
-                                            .padding(12.dp)
+                                            .padding(start = NestSpacing.gutter, top = 26.dp, bottom = 12.dp)
                                             .width(250.dp),
                                 )
                                 LazyRow(

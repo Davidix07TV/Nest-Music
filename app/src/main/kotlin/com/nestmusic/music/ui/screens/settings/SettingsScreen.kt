@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -42,6 +43,8 @@ import com.nestmusic.music.ui.component.IconButton
 import com.nestmusic.music.ui.component.Material3SettingsGroup
 import com.nestmusic.music.ui.component.Material3SettingsItem
 import com.nestmusic.music.ui.component.ReleaseNotesCard
+import com.nestmusic.music.ui.theme.NestCorners
+import com.nestmusic.music.ui.theme.useNestUi
 import com.nestmusic.music.ui.utils.backToMain
 import com.nestmusic.music.utils.Updater
 
@@ -100,11 +103,18 @@ fun SettingsScreen(
             value = searchQuery,
             onValueChange = { searchQuery = it },
             modifier = Modifier.fillMaxWidth(),
-            placeholder = { Text(stringResource(R.string.settings_search_hint)) },
+            placeholder = {
+                Text(
+                    text = stringResource(R.string.settings_search_hint),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            },
             leadingIcon = {
                 Icon(
                     painter = painterResource(R.drawable.search),
                     contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             },
             trailingIcon = {
@@ -115,11 +125,14 @@ fun SettingsScreen(
                     ) {
                         Icon(
                             painter = painterResource(R.drawable.close),
-                            contentDescription = null,
+                            contentDescription = stringResource(R.string.clear),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 }
             },
+            textStyle = MaterialTheme.typography.bodyMedium,
+            shape = if (useNestUi()) NestCorners.rowShape() else RoundedCornerShape(12.dp),
             singleLine = true,
         )
 

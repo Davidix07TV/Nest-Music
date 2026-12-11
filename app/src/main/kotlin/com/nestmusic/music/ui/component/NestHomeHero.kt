@@ -1,8 +1,6 @@
 package com.nestmusic.music.ui.component
 
-import android.os.Build
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,7 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -25,12 +22,8 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -43,12 +36,16 @@ import coil3.compose.AsyncImage
 import com.nestmusic.music.LocalPlayerConnection
 import com.nestmusic.music.R
 import com.nestmusic.music.ui.theme.NestAppleRed
+import com.nestmusic.music.ui.theme.NestCorners
 import com.nestmusic.music.utils.joinToArtistString
 
 /**
- * Apple Music / iOS 26 Home Editorial Top Pick & Quick Action Pills.
- * Replaces the legacy sunset gradient banner with a refined neutral dark/light frosted card
- * tinted subtly by the active album cover and crisp #FA2D48 Apple Music Red accents.
+ * Home top block: four quick actions and the "now playing" resume card.
+ *
+ * The card is built around the artwork — an 84dp cover, the title in the interface typeface and a
+ * single accent transport button — instead of a tinted glass panel with a blurred cover behind it.
+ * It is the one place on Home where the accent is allowed, which is what makes it read as the
+ * primary action rather than as another tile in a grid of tiles.
  */
 @Composable
 fun NestHomeHero(
@@ -63,9 +60,18 @@ fun NestHomeHero(
     val mediaMetadata by playerConnection.mediaMetadata.collectAsState()
     val isPlaying by playerConnection.isPlaying.collectAsState()
     val playbackState by playerConnection.playbackState.collectAsState()
+    val onPlayPauseLabel = stringResource(if (isPlaying) R.string.pause else R.string.play)
+    val onPlayPause = {
+        if (playbackState == Player.STATE_ENDED) {
+            playerConnection.player.seekTo(0, 0)
+            playerConnection.player.playWhenReady = true
+        } else {
+            playerConnection.togglePlayPause()
+        }
+    }
 
     Column(modifier = modifier.fillMaxWidth()) {
-        // Sleek Apple Music quick-action pill chips
+        // Quick actions, one row, no cards.
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -98,142 +104,97 @@ fun NestHomeHero(
 
         val metadata = mediaMetadata
         if (metadata != null) {
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(18.dp))
 
-            val cardShape = RoundedCornerShape(22.dp)
-            Box(
+            val art = metadata.thumbnailUrl
+            val cardShape = NestCorners.cardShape()
+
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
                 modifier =
                     Modifier
                         .fillMaxWidth()
                         .clip(cardShape)
-                        .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                        .border(
-                            width = 0.6.dp,
-                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f),
-                            shape = cardShape,
-                        ).clickable {
-                            if (playbackState == Player.STATE_ENDED) {
-                                playerConnection.player.seekTo(0, 0)
-                                playerConnection.player.playWhenReady = true
-                            } else {
-                                playerConnection.togglePlayPause()
-                            }
-                        },
+                        // One surface, no border, no glow: the cover is the only thing that shines.
+                        .background(MaterialTheme.colorScheme.surfaceContainer)
+                        .clickable(onClickLabel = onPlayPauseLabel) { onPlayPause() }
+                        .padding(10.dp),
             ) {
-                // Subtle blurred album glow behind the glass card on Android 12+
-                val art = metadata.thumbnailUrl
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && art != null) {
-                    AsyncImage(
-                        model = art,
-                        contentDescription = null,
-                        contentScale = ContentScale.Crop,
-                        modifier =
-                            Modifier
-                                .matchParentSize()
-                                .graphicsLayer {
-                                    scaleX = 1.4f
-                                    scaleY = 1.4f
-                                    alpha = 0.32f
-                                }.blur(56.dp),
+                // Artwork leads: 84dp, the largest element on the screen after the section titles.
+                Box(
+                    modifier =
+                        Modifier
+                            .size(84.dp)
+                            .clip(NestCorners.coverShape())
+                            .background(MaterialTheme.colorScheme.surfaceContainerHighest),
+                ) {
+                    if (art != null) {
+                        AsyncImage(
+                            model = art,
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    } else {
+                        Icon(
+                            painter = painterResource(R.drawable.album),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier =
+                                Modifier
+                                    .align(Alignment.Center)
+                                    .size(26.dp),
+                        )
+                    }
+                }
+
+                Spacer(Modifier.width(14.dp))
+
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(3.dp),
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Text(
+                        text = stringResource(R.string.now_playing).uppercase(),
+                        style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 1.1.sp),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
                     )
-                    Box(
-                        modifier =
-                            Modifier
-                                .matchParentSize()
-                                .background(
-                                    Brush.horizontalGradient(
-                                        listOf(
-                                            Color.Black.copy(alpha = 0.64f),
-                                            Color.Black.copy(alpha = 0.36f),
-                                        ),
-                                    ),
-                                ),
+                    Text(
+                        text = metadata.title,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        text = metadata.artists.joinToArtistString(" ${stringResource(R.string.and)} ") { it.name },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
 
-                Row(
+                Spacer(Modifier.width(10.dp))
+
+                // Round transport button keeps the accent for the one primary action on the screen.
+                Box(
+                    contentAlignment = Alignment.Center,
                     modifier =
                         Modifier
-                            .fillMaxWidth()
-                            .padding(14.dp),
-                    verticalAlignment = Alignment.CenterVertically,
+                            .size(46.dp)
+                            .clip(CircleShape)
+                            .background(NestAppleRed)
+                            .clickable(onClickLabel = onPlayPauseLabel) { onPlayPause() },
                 ) {
-                    Box(
-                        modifier =
-                            Modifier
-                                .size(72.dp)
-                                .shadow(10.dp, RoundedCornerShape(14.dp))
-                                .clip(RoundedCornerShape(14.dp))
-                                .background(MaterialTheme.colorScheme.surfaceContainerHighest),
-                    ) {
-                        if (art != null) {
-                            AsyncImage(
-                                model = art,
-                                contentDescription = null,
-                                contentScale = ContentScale.Crop,
-                                modifier = Modifier.fillMaxSize(),
-                            )
-                        } else {
-                            Icon(
-                                painter = painterResource(R.drawable.album),
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier =
-                                    Modifier
-                                        .align(Alignment.Center)
-                                        .size(28.dp),
-                            )
-                        }
-                    }
-
-                    Spacer(Modifier.width(14.dp))
-
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = stringResource(R.string.now_playing).uppercase(),
-                            fontSize = 10.5.sp,
-                            fontWeight = FontWeight.Bold,
-                            letterSpacing = 0.85.sp,
-                            color = NestAppleRed,
-                            maxLines = 1,
-                        )
-                        Spacer(Modifier.height(3.dp))
-                        Text(
-                            text = metadata.title,
-                            style = MaterialTheme.typography.titleMedium.copy(
-                                fontSize = 17.sp,
-                                fontWeight = FontWeight.Bold,
-                            ),
-                            color = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && art != null) Color.White else MaterialTheme.colorScheme.onSurface,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                        Text(
-                            text = metadata.artists.joinToArtistString(" ${stringResource(R.string.and)} ") { it.name },
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && art != null) Color.White.copy(alpha = 0.72f) else MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-
-                    Spacer(Modifier.width(12.dp))
-
-                    Box(
-                        contentAlignment = Alignment.Center,
-                        modifier =
-                            Modifier
-                                .size(42.dp)
-                                .clip(CircleShape)
-                                .background(NestAppleRed),
-                    ) {
-                        Icon(
-                            painter = painterResource(if (isPlaying) R.drawable.pause else R.drawable.play),
-                            contentDescription = stringResource(if (isPlaying) R.string.pause else R.string.play),
-                            tint = Color.White,
-                            modifier = Modifier.size(20.dp),
-                        )
-                    }
+                    Icon(
+                        painter = painterResource(if (isPlaying) R.drawable.pause else R.drawable.play),
+                        contentDescription = stringResource(if (isPlaying) R.string.pause else R.string.play),
+                        tint = Color.White,
+                        modifier = Modifier.size(22.dp),
+                    )
                 }
             }
         }
@@ -247,34 +208,27 @@ private fun AppleQuickChip(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // Quiet by design: no card, no border. A glyph and a label, aligned on one baseline, so four
+    // actions read as a toolbar instead of four competing tiles.
     Column(
         modifier =
             modifier
-                .clip(RoundedCornerShape(16.dp))
-                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                .border(
-                    width = 0.5.dp,
-                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f),
-                    shape = RoundedCornerShape(16.dp),
-                ).clickable(onClick = onClick)
-                .padding(horizontal = 8.dp, vertical = 11.dp),
+                .clip(NestCorners.rowShape())
+                .clickable(onClick = onClick)
+                .padding(vertical = 10.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
+        verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Icon(
             painter = painterResource(icon),
             contentDescription = label,
-            tint = NestAppleRed,
-            modifier = Modifier.size(20.dp),
+            tint = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.size(21.dp),
         )
-        Spacer(Modifier.height(6.dp))
         Text(
             text = label,
-            style = MaterialTheme.typography.labelSmall.copy(
-                fontWeight = FontWeight.SemiBold,
-                fontSize = 11.5.sp,
-            ),
-            color = MaterialTheme.colorScheme.onSurface,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )

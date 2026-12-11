@@ -36,7 +36,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.nestmusic.music.R
-import com.nestmusic.music.ui.theme.NestSunsetBrush
+import com.nestmusic.music.ui.theme.NestAppleRed
 import com.nestmusic.music.ui.theme.NestWater
 
 /**
@@ -66,14 +66,14 @@ fun NestUiChoiceDialog(
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
-                    .size(64.dp)
-                    .clip(RoundedCornerShape(20.dp))
-                    .background(NestSunsetBrush),
+                    .size(56.dp)
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)),
             ) {
                 Icon(
                     painter = painterResource(R.drawable.small_icon),
                     contentDescription = null,
-                    tint = Color.White,
+                    tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(34.dp),
                 )
             }
@@ -82,8 +82,8 @@ fun NestUiChoiceDialog(
 
             Text(
                 text = stringResource(R.string.nest_ui_choice_title),
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.ExtraBold,
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.SemiBold,
                 textAlign = TextAlign.Center,
             )
 
@@ -104,7 +104,7 @@ fun NestUiChoiceDialog(
                         modifier = Modifier
                             .size(52.dp)
                             .clip(RoundedCornerShape(16.dp))
-                            .background(NestSunsetBrush),
+                            .background(NestAppleRed),
                     ) {
                         Spacer(
                             modifier = Modifier

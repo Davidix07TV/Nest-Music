@@ -120,6 +120,8 @@ fun AppleMusicPlayer(
     state: BottomSheetState,
     navController: NavController,
     modifier: Modifier = Modifier,
+    // Caller restores its app theme only here, without changing the expanded Apple player.
+    miniPlayerTheme: @Composable (@Composable () -> Unit) -> Unit = { content -> content() },
 ) {
     val context = LocalContext.current
     val menuState = LocalMenuState.current
@@ -323,11 +325,13 @@ fun AppleMusicPlayer(
                 )
             },
             collapsedContent = {
-                MiniPlayer(
-                    positionState = positionState,
-                    durationState = durationState,
-                    onClick = { state.expandSoft() },
-                )
+                miniPlayerTheme {
+                    MiniPlayer(
+                        positionState = positionState,
+                        durationState = durationState,
+                        onClick = { state.expandSoft() },
+                    )
+                }
             },
         ) {
             val metadata = mediaMetadata

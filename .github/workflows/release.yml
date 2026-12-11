@@ -17,8 +17,15 @@ name: Android release
 # Creating the tag also wakes the desktop bundle workflows (they trigger on
 # v* tag pushes and upload their AppImage/deb to the same release).
 #
-# workflow_dispatch accepts dry_run: builds and signs the APK, uploads it as a workflow
-# artifact and stops before touching the release.
+# workflow_dispatch accepts dry_run. With dry_run=true this workflow is a *validation* run:
+# it builds and signs the APK, with no APK/log-file artifacts or release writes. Standard Actions
+# console logs and job summaries remain enabled. Without dry_run
+# the behaviour is unchanged: the APK is uploaded as an artifact on a branch run, and a dispatch on
+# master (or a push to master) publishes the release.
+#
+# Every artifact-upload/release-publishing step is guarded by the same expression, which reads the
+# raw string from github.event.inputs so it cannot be confused by boolean coercion:
+#   !(github.event_name == 'workflow_dispatch' && github.event.inputs.dry_run == 'true')
 
 on:
   push:
@@ -33,7 +40,7 @@ on:
   workflow_dispatch:
     inputs:
       dry_run:
-        description: "Build and sign the APKs without publishing the release"
+        description: "Validation only: build and sign the APK, upload nothing, publish nothing"
         type: boolean
         default: false
 
@@ -81,6 +88,10 @@ jobs:
         uses: gradle/actions/setup-gradle@v5
         with:
           cache-cleanup: on-success
+          # Do not persist build outputs or diagnostics through the action's post-job cache path.
+          cache-disabled: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.dry_run == 'true' }}
+          dependency-graph: disabled
+          build-scan-publish: false
 
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
@@ -158,6 +169,8 @@ jobs:
           ls -la "$OUTPUT_DIR/out/"
 
       - name: Upload APK artifacts
+        # dry_run must leave the run with zero uploads, so this step does not even start.
+        if: ${{ !(github.event_name == 'workflow_dispatch' && github.event.inputs.dry_run == 'true') }}
         uses: actions/upload-artifact@v6
         with:
           name: nest-music-${{ steps.version.outputs.version }}
@@ -166,7 +179,8 @@ jobs:
 
       - name: Publish release
         # Never publish from a work branch: only master (or a non-dry-run dispatch on master).
-        if: ${{ github.ref == 'refs/heads/master' && !(github.event_name == 'workflow_dispatch' && inputs.dry_run) }}
+        # Same string-based dry-run guard as the artifact steps, so both stay in sync.
+        if: ${{ github.ref == 'refs/heads/master' && !(github.event_name == 'workflow_dispatch' && github.event.inputs.dry_run == 'true') }}
         env:
           # A PAT (RELEASE_TOKEN) makes the tag push wake the desktop bundle
           # workflows; fall back to the built-in token so publishing still
@@ -233,15 +247,16 @@ jobs:
             echo "## Android release"
             echo "- **Version**: ${{ steps.version.outputs.version }} (code ${{ steps.version.outputs.version_code }})"
             echo "- **APK (FOSS, in-app updater)**: nest-music-${{ steps.version.outputs.version }}.apk"
-            if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.dry_run }}" = "true" ]; then
-              echo "- **Dry run**: the release was not touched, APKs are in the workflow artifacts"
+            if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
+              echo "- **Dry run**: the release was not touched and nothing was uploaded (no APK artifact, no log artifact)"
             else
               echo "- **Release**: https://github.com/${{ github.repository }}/releases/tag/v${{ steps.version.outputs.version }}"
             fi
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload build logs
-        if: failure()
+        # Even a failed dry run must not upload anything (this is the only failure-path upload).
+        if: ${{ failure() && !(github.event_name == 'workflow_dispatch' && github.event.inputs.dry_run == 'true') }}
         uses: actions/upload-artifact@v6
         with:
           name: gradle-build-log

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -333,8 +334,11 @@ private fun VariantSelectionStep(
         }
 
         Surface(
+            // A full-width action bar still needs a rounded top edge: the no-square-corners rule
+            // applies to sheets and bars, not only to cards.
+            shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
             tonalElevation = 3.dp,
-            shadowElevation = 8.dp
+            shadowElevation = 8.dp,
         ) {
             val bottomPadding = LocalPlayerAwareWindowInsets.current.asPaddingValues().calculateBottomPadding()
             Button(

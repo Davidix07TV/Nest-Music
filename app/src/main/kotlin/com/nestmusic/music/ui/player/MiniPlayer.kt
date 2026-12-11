@@ -59,8 +59,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -80,6 +80,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.nestmusic.music.ui.theme.NestCorners
 import androidx.compose.ui.unit.sp
 import androidx.media3.common.Player
 import coil3.compose.AsyncImage
@@ -409,7 +410,7 @@ private fun NewMiniPlayer(
             ),
             label = "nestMiniPlayerPressScale",
         )
-        val capsuleShape = if (nestUi) RoundedCornerShape(18.dp) else RoundedCornerShape(percent = 50)
+        val capsuleShape = if (nestUi) NestCorners.cardShape() else RoundedCornerShape(percent = 50)
         Box(
             modifier =
                 Modifier
@@ -434,8 +435,14 @@ private fun NewMiniPlayer(
                     .clip(capsuleShape)
                     .background(color = backgroundColor)
                     .then(
+                        // The outline only exists to separate the capsule from the page. On a
+                        // near-black page it should be a whisper, not a visible ring.
                         if (!glassActive) {
-                            Modifier.border(1.dp, outlineColor.copy(alpha = 0.3f), capsuleShape)
+                            Modifier.border(
+                                width = 1.dp,
+                                color = outlineColor.copy(alpha = if (nestUi) 0.16f else 0.3f),
+                                shape = capsuleShape,
+                            )
                         } else {
                             Modifier
                         },
@@ -492,19 +499,45 @@ private fun NewMiniPlayer(
                 val castIsPlaying by castHandler?.castIsPlaying?.collectAsState() ?: remember { mutableStateOf(false) }
                 val effectiveIsPlaying = if (isCasting) castIsPlaying else isPlaying
 
+                // Thin progress line pinned to the capsule edge: the mini player reports position
+                // without stealing height from the title row. Position is read inside the draw
+                // phase only, so playback ticks do not recompose the capsule.
+                Box(
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .height(2.dp)
+                            .align(Alignment.BottomCenter)
+                            .drawBehind {
+                                // Colours are resolved here rather than captured, so a theme or
+                                // cover change redraws the bar without a recomposition.
+                                val track = onSurfaceColor.copy(alpha = 0.10f)
+                                val bar = primaryColor.copy(alpha = 0.85f)
+                                drawRect(color = track)
+                                val fraction = progressState.progress
+                                if (fraction > 0f) {
+                                    drawRect(
+                                        color = bar,
+                                        size = Size(size.width * fraction, size.height),
+                                    )
+                                }
+                            },
+                )
+
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier =
                         Modifier
                             .fillMaxSize()
-                            .padding(start = 9.dp, end = 6.dp, top = 7.dp, bottom = 7.dp),
+                            .padding(start = 9.dp, end = 4.dp, top = 6.dp, bottom = 8.dp),
                 ) {
                     Box(
                         modifier =
                             Modifier
+                                // Rounded like the rest of the cover family, but clipped as a disc so
+                                // it can never collide with the capsule's own corner.
                                 .size(42.dp)
-                                .shadow(6.dp, RoundedCornerShape(10.dp))
-                                .clip(RoundedCornerShape(10.dp))
+                                .clip(CircleShape)
                                 .background(MaterialTheme.colorScheme.surfaceContainerHighest),
                     ) {
                         val thumb = mediaMetadata?.thumbnailUrl
@@ -540,31 +573,39 @@ private fun NewMiniPlayer(
                     if (isCasting) {
                         Icon(
                             painter = painterResource(R.drawable.cast_connected),
-                            contentDescription = "Casting",
+                            contentDescription = stringResource(R.string.casting),
                             tint = primaryColor,
                             modifier = Modifier.size(18.dp),
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                     }
 
-                    IconButton(
-                        onClick = {
-                            if (isCasting) {
-                                if (castIsPlaying) castHandler?.pause() else castHandler?.play()
-                            } else if (playbackState == Player.STATE_ENDED) {
-                                playerConnection.player.seekTo(0, 0)
-                                playerConnection.player.playWhenReady = true
-                            } else {
-                                playerConnection.togglePlayPause()
-                            }
-                        },
-                        modifier = Modifier.size(42.dp),
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier =
+                            Modifier
+                                .size(40.dp)
+                                .clip(CircleShape)
+                                .background(primaryColor)
+                                .clickable(
+                                    interactionSource = remember { MutableInteractionSource() },
+                                    indication = null,
+                                ) {
+                                    if (isCasting) {
+                                        if (castIsPlaying) castHandler?.pause() else castHandler?.play()
+                                    } else if (playbackState == Player.STATE_ENDED) {
+                                        playerConnection.player.seekTo(0, 0)
+                                        playerConnection.player.playWhenReady = true
+                                    } else {
+                                        playerConnection.togglePlayPause()
+                                    }
+                                },
                     ) {
                         Icon(
                             painter = painterResource(if (effectiveIsPlaying) R.drawable.pause else R.drawable.play),
                             contentDescription = stringResource(if (effectiveIsPlaying) R.string.pause else R.string.play),
-                            tint = onSurfaceColor,
-                            modifier = Modifier.size(24.dp),
+                            tint = MaterialTheme.colorScheme.onPrimary,
+                            modifier = Modifier.size(20.dp),
                         )
                     }
 
@@ -575,7 +616,7 @@ private fun NewMiniPlayer(
                     ) {
                         Icon(
                             painter = painterResource(R.drawable.nest_apple_skip_next),
-                            contentDescription = null,
+                            contentDescription = stringResource(R.string.next),
                             tint = onSurfaceColor.copy(alpha = if (canSkipNext) 0.94f else 0.36f),
                             modifier = Modifier.size(24.dp),
                         )
@@ -1014,6 +1055,8 @@ private fun LegacyMiniPlayer(
                     .fillMaxWidth()
                     .height(2.dp)
                     .align(Alignment.BottomCenter)
+                    // Capsule ends: the bar must never end on a cut corner.
+                    .clip(RoundedCornerShape(percent = 50))
                     .drawWithContent {
                         val progress = progressState.progress
                         drawRect(trackColor)

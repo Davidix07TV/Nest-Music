@@ -11,12 +11,16 @@ import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
+import androidx.compose.material3.Typography
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.SaverScope
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
@@ -29,6 +33,18 @@ import com.materialkolor.score.Score
 
 // Nest Music Apple Music signature accent (#FA2D48)
 val DefaultThemeColor = Color(0xFFFA2D48)
+
+/** The app's pre-redesign theme, scoped only to Apple Music Now Playing. */
+internal data class PlayerAppearance(
+    val colors: ColorScheme,
+    val typography: Typography,
+    val shapes: Shapes,
+)
+
+@PublishedApi
+internal val LocalOriginalPlayerAppearance = staticCompositionLocalOf { false }
+
+internal val LocalAppleMusicAppearance = staticCompositionLocalOf<PlayerAppearance?> { null }
 
 @Composable
 fun MetrolistTheme(
@@ -62,13 +78,29 @@ fun MetrolistTheme(
         )
     }
 
-    // Use standard MaterialTheme instead of MaterialExpressiveTheme
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = if (nestUi) AppTypography else LegacyTypography,
-        shapes = if (nestUi) NestShapes else MaterialTheme.shapes,
-        content = content
+    // Reconstruct the original theme from the original inputs, not from the already-resolved
+    // primary (which can differ from the seed in light mode or with Material You).
+    val appleMusicAppearance = PlayerAppearance(
+        colors = if (nestUi) {
+            nestColorScheme(darkTheme, effectiveThemeColor, pureBlack, appleMusicPlayer = true)
+        } else {
+            colorScheme
+        },
+        typography = if (nestUi) AppleMusicTypography else LegacyTypography,
+        shapes = if (nestUi) AppleMusicShapes else MaterialTheme.shapes,
     )
+
+    // Use standard MaterialTheme instead of MaterialExpressiveTheme
+    CompositionLocalProvider(
+        LocalAppleMusicAppearance provides appleMusicAppearance,
+    ) {
+        MaterialTheme(
+            colorScheme = colorScheme,
+            typography = if (nestUi) AppTypography else LegacyTypography,
+            shapes = if (nestUi) NestShapes else MaterialTheme.shapes,
+            content = content
+        )
+    }
 }
 
 @Composable

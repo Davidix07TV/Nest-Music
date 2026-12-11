@@ -19,13 +19,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.nestmusic.music.ui.theme.LocalOriginalPlayerAppearance
 import kotlin.random.Random
 
 @Composable
 fun TextPlaceholder(
     modifier: Modifier = Modifier,
     height: Dp = 16.dp,
-    shape: CornerBasedShape = RoundedCornerShape(0.dp)
+    shape: CornerBasedShape = RoundedCornerShape(if (LocalOriginalPlayerAppearance.current) 0.dp else 4.dp)
 ) {
     Box(
         modifier = modifier
