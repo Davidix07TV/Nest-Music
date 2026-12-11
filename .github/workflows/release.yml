@@ -17,14 +17,13 @@ name: Android release
 # Creating the tag also wakes the desktop bundle workflows (they trigger on
 # v* tag pushes and upload their AppImage/deb to the same release).
 #
-# workflow_dispatch accepts dry_run. With dry_run=true this workflow is a *validation* run:
-# it builds and signs the APK, with no APK/log-file artifacts or release writes. Standard Actions
-# console logs and job summaries remain enabled. Without dry_run
-# the behaviour is unchanged: the APK is uploaded as an artifact on a branch run, and a dispatch on
-# master (or a push to master) publishes the release.
+# workflow_dispatch accepts dry_run. With dry_run=true this workflow builds and signs the APK,
+# uploads ONLY that final APK as a workflow artifact, then downloads it again to verify the exact
+# file count, name, byte size and SHA-256. It never uploads log-file artifacts or writes a release.
+# Standard Actions console logs and job summaries remain enabled. Gradle caching, dependency graph
+# submission and Build Scan publishing stay disabled in dry run. Non-dry-run publishing is unchanged.
 #
-# Every artifact-upload/release-publishing step is guarded by the same expression, which reads the
-# raw string from github.event.inputs so it cannot be confused by boolean coercion:
+# Release writes and failure-log artifacts exclude dry runs using the raw string input:
 #   !(github.event_name == 'workflow_dispatch' && github.event.inputs.dry_run == 'true')
 
 on:
@@ -40,7 +39,7 @@ on:
   workflow_dispatch:
     inputs:
       dry_run:
-        description: "Validation only: build and sign the APK, upload nothing, publish nothing"
+        description: "Build, sign and upload only the APK artifact; no log artifacts or release"
         type: boolean
         default: false
 
@@ -164,21 +163,66 @@ jobs:
           fi
           TARGET="$OUTPUT_DIR/out/nest-music-${{ steps.version.outputs.version }}.apk"
           mv "$SIGNED_APK" "$TARGET"
+          test -f "$TARGET" && test ! -L "$TARGET"
           echo "path=$TARGET" >> "$GITHUB_OUTPUT"
+          echo "sha256=$(sha256sum "$TARGET" | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
+          echo "size=$(stat -c %s "$TARGET")" >> "$GITHUB_OUTPUT"
           ls -la "$OUTPUT_DIR/out/"
 
       - name: Upload APK artifacts
-        # dry_run must leave the run with zero uploads, so this step does not even start.
-        if: ${{ !(github.event_name == 'workflow_dispatch' && github.event.inputs.dry_run == 'true') }}
+        id: upload_apk
+        # Deliberately allowed in dry run: one exact final APK, never a directory or wildcard.
         uses: actions/upload-artifact@v6
         with:
           name: nest-music-${{ steps.version.outputs.version }}
-          path: app/build/outputs/apk/*/release/out/*.apk
+          path: ${{ steps.apk.outputs.path }}
           if-no-files-found: error
+
+      - name: Download APK artifact for verification
+        if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.dry_run == 'true' }}
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ steps.upload_apk.outputs.artifact-id }}
+          path: ${{ runner.temp }}/verified-apk
+          merge-multiple: true
+
+      - name: Verify artifact contains only the final APK
+        if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.dry_run == 'true' }}
+        env:
+          VERIFY_DIR: ${{ runner.temp }}/verified-apk
+          APK_NAME: nest-music-${{ steps.version.outputs.version }}.apk
+          EXPECTED_SHA256: ${{ steps.apk.outputs.sha256 }}
+          EXPECTED_SIZE: ${{ steps.apk.outputs.size }}
+          APK_ARTIFACT_ID: ${{ steps.upload_apk.outputs.artifact-id }}
+        run: |
+          python3 - <<'PYVERIFY'
+          import hashlib
+          import os
+          from pathlib import Path
+
+          root = Path(os.environ["VERIFY_DIR"])
+          entries = list(root.rglob("*"))
+          if any(p.is_symlink() for p in entries):
+              raise SystemExit("Artifact contains symlinks")
+          files = [p for p in entries if p.is_file()]
+          if len(files) != 1:
+              raise SystemExit(f"Expected only one APK, found {len(files)} files")
+          apk = files[0]
+          if apk.relative_to(root).as_posix() != os.environ["APK_NAME"]:
+              raise SystemExit("Unexpected artifact entry")
+          size = apk.stat().st_size
+          with apk.open("rb") as stream:
+              digest = hashlib.file_digest(stream, "sha256").hexdigest()
+          if size != int(os.environ["EXPECTED_SIZE"]):
+              raise SystemExit("APK byte size changed during upload")
+          if digest != os.environ["EXPECTED_SHA256"]:
+              raise SystemExit("APK SHA-256 changed during upload")
+          print(f"::notice title=Verified APK artifact::id={os.environ['APK_ARTIFACT_ID']}; files=1; name={apk.name}; bytes={size}; sha256={digest}")
+          PYVERIFY
 
       - name: Publish release
         # Never publish from a work branch: only master (or a non-dry-run dispatch on master).
-        # Same string-based dry-run guard as the artifact steps, so both stay in sync.
+        # Dry run permits the APK artifact only; release writes remain excluded.
         if: ${{ github.ref == 'refs/heads/master' && !(github.event_name == 'workflow_dispatch' && github.event.inputs.dry_run == 'true') }}
         env:
           # A PAT (RELEASE_TOKEN) makes the tag push wake the desktop bundle
@@ -247,14 +291,17 @@ jobs:
             echo "- **Version**: ${{ steps.version.outputs.version }} (code ${{ steps.version.outputs.version_code }})"
             echo "- **APK (FOSS, in-app updater)**: nest-music-${{ steps.version.outputs.version }}.apk"
             if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
-              echo "- **Dry run**: the release was not touched and nothing was uploaded (no APK artifact, no log artifact)"
+              echo "- **Dry run**: only the final APK artifact was uploaded and verified; no log artifact or release"
+              echo "- **Artifact ID**: ${{ steps.upload_apk.outputs.artifact-id }}"
+              echo "- **APK bytes**: ${{ steps.apk.outputs.size }}"
+              echo "- **APK SHA-256**: ${{ steps.apk.outputs.sha256 }}"
             else
               echo "- **Release**: https://github.com/${{ github.repository }}/releases/tag/v${{ steps.version.outputs.version }}"
             fi
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload build logs
-        # Even a failed dry run must not upload anything (this is the only failure-path upload).
+        # Even a failed dry run must never upload log files (the only failure-path upload).
         if: ${{ failure() && !(github.event_name == 'workflow_dispatch' && github.event.inputs.dry_run == 'true') }}
         uses: actions/upload-artifact@v6
         with:
