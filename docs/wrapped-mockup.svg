@@ -1,0 +1,184 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1864" height="1574" viewBox="0 0 1864 1574">
+<defs><radialGradient id="bloom"><stop offset="0" stop-color="#FA2D48" stop-opacity="0.30"/><stop offset="0.55" stop-color="#FA2D48" stop-opacity="0.10"/><stop offset="1" stop-color="#FA2D48" stop-opacity="0"/></radialGradient><radialGradient id="bloomSoft"><stop offset="0" stop-color="#FA2D48" stop-opacity="0.22"/><stop offset="0.7" stop-color="#FA2D48" stop-opacity="0.06"/><stop offset="1" stop-color="#FA2D48" stop-opacity="0"/></radialGradient><linearGradient id="pageScrim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0.55"/><stop offset="0.45" stop-color="#000" stop-opacity="0.75"/><stop offset="1" stop-color="#000" stop-opacity="0.98"/></linearGradient></defs>
+<rect x="0.0" y="0.0" width="1864.0" height="1574.0" rx="0" fill="#EDEDF0" opacity="1.0"/>
+<text x="56.0" y="86.0" font-family="SF Pro Display" font-size="13" font-weight="600" fill="#8A8A93" text-anchor="start" letter-spacing="3.2" opacity="1.0">NEST MUSIC — WRAPPED</text>
+<text x="56.0" y="130.0" font-family="SF Pro Display" font-size="34" font-weight="700" fill="#111114" text-anchor="start" letter-spacing="-0.6" opacity="1.0">Mockup of the redesigned Wrapped</text>
+<text x="56.0" y="158.0" font-family="SF Pro Display" font-size="14" font-weight="400" fill="#5E5E66" text-anchor="start" letter-spacing="0.0" opacity="1.0">A visual reconstruction of the Compose code in this working tree — not a screenshot of the app.</text>
+<g>
+<clipPath id="clip0"><rect x="56" y="176" width="390" height="844" rx="30"/></clipPath>
+<rect x="56.0" y="176.0" width="390.0" height="844.0" rx="30" fill="#000" opacity="1.0"/>
+<g clip-path="url(#clip0)">
+<circle cx="126.2" cy="277.3" r="429.0" fill="url(#bloom)" opacity="0.18"/>
+<circle cx="251.0" cy="444" r="110" fill="url(#bloomSoft)"/>
+<text x="251.0" y="478.0" font-family="SF Pro Display" font-size="96" font-weight="700" fill="#F7F7F9" text-anchor="middle" letter-spacing="-3.5" opacity="1.0">2026</text>
+<text x="251.0" y="556.0" font-family="SF Pro Display" font-size="12" font-weight="600" fill="#9A9AA2" text-anchor="middle" letter-spacing="4.0" opacity="1.0">NEST MUSIC</text>
+<text x="251.0" y="590.0" font-family="SF Pro Display" font-size="16" font-weight="400" fill="#9A9AA2" text-anchor="middle" letter-spacing="0.0" opacity="1.0">it’s time to see what you’ve been</text>
+<text x="251.0" y="613.0" font-family="SF Pro Display" font-size="16" font-weight="400" fill="#9A9AA2" text-anchor="middle" letter-spacing="0.0" opacity="1.0">listening to all this year…</text>
+<rect x="80.0" y="626.0" width="342.0" height="52.0" rx="26" fill="#F7F7F9" opacity="1.0"/>
+<text x="251.0" y="658.0" font-family="SF Pro Display" font-size="16" font-weight="600" fill="#0A0A0B" text-anchor="middle" letter-spacing="0.0" opacity="1.0">let’s go!</text>
+<text x="251.0" y="704.0" font-family="SF Pro Display" font-size="12" font-weight="400" fill="#9A9AA2" text-anchor="middle" letter-spacing="0.0" opacity="1.0">Swipe up to move on, tap to hide the controls</text>
+<rect x="80.0" y="996.0" width="342.0" height="2.0" rx="1" fill="#2A2A2E" opacity="1.0"/>
+<rect x="80.0" y="996.0" width="24.4" height="2.0" rx="1" fill="#F7F7F9" opacity="0.75"/>
+<text x="86.0" y="210.0" font-family="SF Pro Display" font-size="15" font-weight="600" fill="#F7F7F9" text-anchor="start" letter-spacing="0.0" opacity="1.0">9:41</text>
+<g transform="translate(354,198)" fill="#F7F7F9" opacity="0.9"><rect x="0" y="8" width="3" height="5" rx="1.5"/><rect x="5" y="6" width="3" height="7" rx="1.5"/><rect x="10" y="4" width="3" height="9" rx="1.5"/><rect x="15" y="2" width="3" height="11" rx="1.5"/></g>
+<g transform="translate(382,200)" fill="none" stroke="#F7F7F9" stroke-width="1.6" opacity="0.9"><path d="M0 4.5 A 11 11 0 0 1 16 4.5"/><path d="M3 8 A 7 7 0 0 1 13 8"/><circle cx="8" cy="12" r="1.1" fill="#F7F7F9" stroke="none"/></g>
+<g transform="translate(406,199)"><rect x="0" y="0" width="20" height="11" rx="3.4" fill="none" stroke="#F7F7F9" stroke-width="1.2" opacity="0.55"/><rect x="1.6" y="1.6" width="14" height="7.8" rx="2.2" fill="#F7F7F9" opacity="0.9"/><rect x="21" y="3.6" width="1.8" height="3.8" rx="0.9" fill="#F7F7F9" opacity="0.5"/></g>
+<path d="M81,243 L95,257 M95,243 L81,257" stroke="#F7F7F9" stroke-width="1.9" stroke-linecap="round" opacity="0.86"/>
+<text x="251.0" y="255.0" font-family="SF Pro Display" font-size="12" font-weight="400" fill="#9A9AA2" text-anchor="middle" letter-spacing="0.4" opacity="1.0">01 / 14</text>
+<g transform="translate(405,242)" fill="none" stroke="#F7F7F9" stroke-width="1.7" stroke-linejoin="round" opacity="0.86"><path d="M0 5.2 H4 L8.6 1.4 V14.6 L4 10.8 H0 Z" fill="#F7F7F9" stroke="#F7F7F9" stroke-width="1.2"/><path d="M11.6 4.6 A 5.5 5.5 0 0 1 11.6 11.4"/><path d="M14.2 2.2 A 9 9 0 0 1 14.2 13.8"/></g>
+</g>
+<rect x="56.0" y="176.0" width="390.0" height="844.0" rx="30" fill="none" opacity="1" stroke="#D8D8DE" stroke-width="1"/>
+</g>
+<text x="251.0" y="1054.0" font-family="SF Pro Display" font-size="14" font-weight="600" fill="#111114" text-anchor="middle" letter-spacing="0.3" opacity="1.0">01 · Intro</text>
+<text x="251.0" y="1074.0" font-family="SF Pro Display" font-size="12" font-weight="400" fill="#5E5E66" text-anchor="middle" letter-spacing="0.0" opacity="1.0">year, brand, one CTA</text>
+<g>
+<clipPath id="clip1"><rect x="510" y="176" width="390" height="844" rx="30"/></clipPath>
+<rect x="510.0" y="176.0" width="390.0" height="844.0" rx="30" fill="#000" opacity="1.0"/>
+<g clip-path="url(#clip1)">
+<circle cx="580.2" cy="277.3" r="429.0" fill="url(#bloom)" opacity="0.18"/>
+<text x="705.0" y="462.0" font-family="SF Pro Display" font-size="12" font-weight="600" fill="#9A9AA2" text-anchor="middle" letter-spacing="1.6" opacity="1.0">LISTENING TIME</text>
+<text x="559.1" y="608.0" font-family="SF Pro Display" font-size="82" font-weight="700" fill="#F7F7F9" text-anchor="start" letter-spacing="-2.4" opacity="1.0">12 480</text>
+<text x="828.7" y="606.0" font-family="SF Pro Display" font-size="13" font-weight="400" fill="#9A9AA2" text-anchor="start" letter-spacing="0.4" opacity="1.0">min</text>
+<rect x="566.0" y="644.0" width="278.0" height="1.0" rx="0" fill="#2A2A2E" opacity="1.0"/>
+<text x="572.9" y="684.0" font-family="SF Pro Display" font-size="16" font-weight="600" fill="#F7F7F9" text-anchor="start" letter-spacing="0.0" opacity="1.0">12 480 minutes</text>
+<text x="689.2" y="684.0" font-family="SF Pro Display" font-size="16" font-weight="400" fill="#9A9AA2" text-anchor="start" letter-spacing="0.0" opacity="1.0"> is a solid soundtrack</text>
+<text x="705.0" y="707.0" font-family="SF Pro Display" font-size="16" font-weight="400" fill="#9A9AA2" text-anchor="middle" letter-spacing="0.0" opacity="1.0">for your year.</text>
+<rect x="534.0" y="996.0" width="342.0" height="2.0" rx="1" fill="#2A2A2E" opacity="1.0"/>
+<rect x="534.0" y="996.0" width="73.3" height="2.0" rx="1" fill="#F7F7F9" opacity="0.75"/>
+<text x="540.0" y="210.0" font-family="SF Pro Display" font-size="15" font-weight="600" fill="#F7F7F9" text-anchor="start" letter-spacing="0.0" opacity="1.0">9:41</text>
+<g transform="translate(808,198)" fill="#F7F7F9" opacity="0.9"><rect x="0" y="8" width="3" height="5" rx="1.5"/><rect x="5" y="6" width="3" height="7" rx="1.5"/><rect x="10" y="4" width="3" height="9" rx="1.5"/><rect x="15" y="2" width="3" height="11" rx="1.5"/></g>
+<g transform="translate(836,200)" fill="none" stroke="#F7F7F9" stroke-width="1.6" opacity="0.9"><path d="M0 4.5 A 11 11 0 0 1 16 4.5"/><path d="M3 8 A 7 7 0 0 1 13 8"/><circle cx="8" cy="12" r="1.1" fill="#F7F7F9" stroke="none"/></g>
+<g transform="translate(860,199)"><rect x="0" y="0" width="20" height="11" rx="3.4" fill="none" stroke="#F7F7F9" stroke-width="1.2" opacity="0.55"/><rect x="1.6" y="1.6" width="14" height="7.8" rx="2.2" fill="#F7F7F9" opacity="0.9"/><rect x="21" y="3.6" width="1.8" height="3.8" rx="0.9" fill="#F7F7F9" opacity="0.5"/></g>
+<path d="M535,243 L549,257 M549,243 L535,257" stroke="#F7F7F9" stroke-width="1.9" stroke-linecap="round" opacity="0.86"/>
+<text x="705.0" y="255.0" font-family="SF Pro Display" font-size="12" font-weight="400" fill="#9A9AA2" text-anchor="middle" letter-spacing="0.4" opacity="1.0">03 / 14</text>
+<g transform="translate(859,242)" fill="none" stroke="#F7F7F9" stroke-width="1.7" stroke-linejoin="round" opacity="0.86"><path d="M0 5.2 H4 L8.6 1.4 V14.6 L4 10.8 H0 Z" fill="#F7F7F9" stroke="#F7F7F9" stroke-width="1.2"/><path d="M11.6 4.6 A 5.5 5.5 0 0 1 11.6 11.4"/><path d="M14.2 2.2 A 9 9 0 0 1 14.2 13.8"/></g>
+</g>
+<rect x="510.0" y="176.0" width="390.0" height="844.0" rx="30" fill="none" opacity="1" stroke="#D8D8DE" stroke-width="1"/>
+</g>
+<text x="705.0" y="1054.0" font-family="SF Pro Display" font-size="14" font-weight="600" fill="#111114" text-anchor="middle" letter-spacing="0.3" opacity="1.0">03 · Minutes</text>
+<text x="705.0" y="1074.0" font-family="SF Pro Display" font-size="12" font-weight="400" fill="#5E5E66" text-anchor="middle" letter-spacing="0.0" opacity="1.0">count-up when the page settles</text>
+<g>
+<clipPath id="clip2"><rect x="964" y="176" width="390" height="844" rx="30"/></clipPath>
+<rect x="964.0" y="176.0" width="390.0" height="844.0" rx="30" fill="#000" opacity="1.0"/>
+<g clip-path="url(#clip2)">
+<circle cx="1299.4" cy="918.7" r="429.0" fill="url(#bloom)" opacity="0.18"/>
+<text x="1159.0" y="406.5" font-family="SF Pro Display" font-size="12" font-weight="600" fill="#9A9AA2" text-anchor="middle" letter-spacing="1.6" opacity="1.0">YOUR TOP SONGS</text>
+<rect x="988.0" y="428.5" width="342.0" height="1.0" rx="0" fill="#2A2A2E" opacity="1.0"/>
+<text x="988.0" y="470.5" font-family="SF Pro Display" font-size="12" font-weight="400" fill="#9A9AA2" text-anchor="start" letter-spacing="0.4" opacity="1.0">01</text>
+<defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3B4C6B"/><stop offset="1" stop-color="#8FB3D9"/></linearGradient></defs>
+<rect x="1016.0" y="448.5" width="44" height="44" rx="10" fill="url(#g1)"/>
+<rect x="1016.0" y="448.5" width="44" height="44" rx="10" fill="none" stroke="#000" stroke-opacity="0.26" stroke-width="1"/>
+<circle cx="1038.0" cy="470.5" r="8.4" fill="#000" fill-opacity="0.20"/>
+<circle cx="1038.0" cy="470.5" r="2.0" fill="#FFF" fill-opacity="0.55"/>
+<text x="1074.0" y="463.5" font-family="SF Pro Display" font-size="15" font-weight="500" fill="#F7F7F9" text-anchor="start" letter-spacing="0.0" opacity="1.0">Sofia</text>
+<text x="1074.0" y="481.5" font-family="SF Pro Display" font-size="12" font-weight="400" fill="#9A9AA2" text-anchor="start" letter-spacing="0.0" opacity="1.0">Alvaro Soler</text>
+<rect x="988.0" y="492.5" width="342.0" height="1.0" rx="0" fill="#2A2A2E" opacity="1.0"/>
+<text x="988.0" y="534.5" font-family="SF Pro Display" font-size="12" font-weight="400" fill="#9A9AA2" text-anchor="start" letter-spacing="0.4" opacity="1.0">02</text>
+<defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6B4A2E"/><stop offset="1" stop-color="#E8B77A"/></linearGradient></defs>
+<rect x="1016.0" y="512.5" width="44" height="44" rx="10" fill="url(#g2)"/>
+<rect x="1016.0" y="512.5" width="44" height="44" rx="10" fill="none" stroke="#000" stroke-opacity="0.26" stroke-width="1"/>
+<circle cx="1038.0" cy="534.5" r="8.4" fill="#000" fill-opacity="0.20"/>
+<circle cx="1038.0" cy="534.5" r="2.0" fill="#FFF" fill-opacity="0.55"/>
+<text x="1074.0" y="527.5" font-family="SF Pro Display" font-size="15" font-weight="500" fill="#F7F7F9" text-anchor="start" letter-spacing="0.0" opacity="1.0">Golden Hour</text>
+<text x="1074.0" y="545.5" font-family="SF Pro Display" font-size="12" font-weight="400" fill="#9A9AA2" text-anchor="start" letter-spacing="0.0" opacity="1.0">JVKE</text>
+<rect x="988.0" y="556.5" width="342.0" height="1.0" rx="0" fill="#2A2A2E" opacity="1.0"/>
+<text x="988.0" y="598.5" font-family="SF Pro Display" font-size="12" font-weight="400" fill="#9A9AA2" text-anchor="start" letter-spacing="0.4" opacity="1.0">03</text>
+<defs><linearGradient id="g3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#33263F"/><stop offset="1" stop-color="#A98BC4"/></linearGradient></defs>
+<rect x="1016.0" y="576.5" width="44" height="44" rx="10" fill="url(#g3)"/>
+<rect x="1016.0" y="576.5" width="44" height="44" rx="10" fill="none" stroke="#000" stroke-opacity="0.26" stroke-width="1"/>
+<circle cx="1038.0" cy="598.5" r="8.4" fill="#000" fill-opacity="0.20"/>
+<circle cx="1038.0" cy="598.5" r="2.0" fill="#FFF" fill-opacity="0.55"/>
+<text x="1074.0" y="591.5" font-family="SF Pro Display" font-size="15" font-weight="500" fill="#F7F7F9" text-anchor="start" letter-spacing="0.0" opacity="1.0">Labirinto</text>
+<text x="1074.0" y="609.5" font-family="SF Pro Display" font-size="12" font-weight="400" fill="#9A9AA2" text-anchor="start" letter-spacing="0.0" opacity="1.0">Elisa</text>
+<rect x="988.0" y="620.5" width="342.0" height="1.0" rx="0" fill="#2A2A2E" opacity="1.0"/>
+<text x="988.0" y="662.5" font-family="SF Pro Display" font-size="12" font-weight="400" fill="#9A9AA2" text-anchor="start" letter-spacing="0.4" opacity="1.0">04</text>
+<defs><linearGradient id="g4" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1E2A2E"/><stop offset="1" stop-color="#6FB7AE"/></linearGradient></defs>
+<rect x="1016.0" y="640.5" width="44" height="44" rx="10" fill="url(#g4)"/>
+<rect x="1016.0" y="640.5" width="44" height="44" rx="10" fill="none" stroke="#000" stroke-opacity="0.26" stroke-width="1"/>
+<circle cx="1038.0" cy="662.5" r="8.4" fill="#000" fill-opacity="0.20"/>
+<circle cx="1038.0" cy="662.5" r="2.0" fill="#FFF" fill-opacity="0.55"/>
+<text x="1074.0" y="655.5" font-family="SF Pro Display" font-size="15" font-weight="500" fill="#F7F7F9" text-anchor="start" letter-spacing="0.0" opacity="1.0">Nightcall</text>
+<text x="1074.0" y="673.5" font-family="SF Pro Display" font-size="12" font-weight="400" fill="#9A9AA2" text-anchor="start" letter-spacing="0.0" opacity="1.0">Kavinsky</text>
+<rect x="988.0" y="684.5" width="342.0" height="1.0" rx="0" fill="#2A2A2E" opacity="1.0"/>
+<text x="988.0" y="726.5" font-family="SF Pro Display" font-size="12" font-weight="400" fill="#9A9AA2" text-anchor="start" letter-spacing="0.4" opacity="1.0">05</text>
+<defs><linearGradient id="g5" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5A2233"/><stop offset="1" stop-color="#D8798F"/></linearGradient></defs>
+<rect x="1016.0" y="704.5" width="44" height="44" rx="10" fill="url(#g5)"/>
+<rect x="1016.0" y="704.5" width="44" height="44" rx="10" fill="none" stroke="#000" stroke-opacity="0.26" stroke-width="1"/>
+<circle cx="1038.0" cy="726.5" r="8.4" fill="#000" fill-opacity="0.20"/>
+<circle cx="1038.0" cy="726.5" r="2.0" fill="#FFF" fill-opacity="0.55"/>
+<text x="1074.0" y="719.5" font-family="SF Pro Display" font-size="15" font-weight="500" fill="#F7F7F9" text-anchor="start" letter-spacing="0.0" opacity="1.0">Veleno</text>
+<text x="1074.0" y="737.5" font-family="SF Pro Display" font-size="12" font-weight="400" fill="#9A9AA2" text-anchor="start" letter-spacing="0.0" opacity="1.0">Tancredi</text>
+<rect x="988.0" y="748.5" width="342.0" height="1.0" rx="0" fill="#2A2A2E" opacity="1.0"/>
+<text x="1159.0" y="780.5" font-family="SF Pro Display" font-size="12" font-weight="400" fill="#9A9AA2" text-anchor="middle" letter-spacing="0.0" opacity="1.0">Swipe up for the albums and the artists</text>
+<rect x="988.0" y="996.0" width="342.0" height="2.0" rx="1" fill="#2A2A2E" opacity="1.0"/>
+<rect x="988.0" y="996.0" width="146.6" height="2.0" rx="1" fill="#F7F7F9" opacity="0.75"/>
+<text x="994.0" y="210.0" font-family="SF Pro Display" font-size="15" font-weight="600" fill="#F7F7F9" text-anchor="start" letter-spacing="0.0" opacity="1.0">9:41</text>
+<g transform="translate(1262,198)" fill="#F7F7F9" opacity="0.9"><rect x="0" y="8" width="3" height="5" rx="1.5"/><rect x="5" y="6" width="3" height="7" rx="1.5"/><rect x="10" y="4" width="3" height="9" rx="1.5"/><rect x="15" y="2" width="3" height="11" rx="1.5"/></g>
+<g transform="translate(1290,200)" fill="none" stroke="#F7F7F9" stroke-width="1.6" opacity="0.9"><path d="M0 4.5 A 11 11 0 0 1 16 4.5"/><path d="M3 8 A 7 7 0 0 1 13 8"/><circle cx="8" cy="12" r="1.1" fill="#F7F7F9" stroke="none"/></g>
+<g transform="translate(1314,199)"><rect x="0" y="0" width="20" height="11" rx="3.4" fill="none" stroke="#F7F7F9" stroke-width="1.2" opacity="0.55"/><rect x="1.6" y="1.6" width="14" height="7.8" rx="2.2" fill="#F7F7F9" opacity="0.9"/><rect x="21" y="3.6" width="1.8" height="3.8" rx="0.9" fill="#F7F7F9" opacity="0.5"/></g>
+<path d="M989,243 L1003,257 M1003,243 L989,257" stroke="#F7F7F9" stroke-width="1.9" stroke-linecap="round" opacity="0.86"/>
+<text x="1159.0" y="255.0" font-family="SF Pro Display" font-size="12" font-weight="400" fill="#9A9AA2" text-anchor="middle" letter-spacing="0.4" opacity="1.0">06 / 14</text>
+<g transform="translate(1313,242)" fill="none" stroke="#F7F7F9" stroke-width="1.7" stroke-linejoin="round" opacity="0.86"><path d="M0 5.2 H4 L8.6 1.4 V14.6 L4 10.8 H0 Z" fill="#F7F7F9" stroke="#F7F7F9" stroke-width="1.2"/><path d="M11.6 4.6 A 5.5 5.5 0 0 1 11.6 11.4"/><path d="M14.2 2.2 A 9 9 0 0 1 14.2 13.8"/></g>
+</g>
+<rect x="964.0" y="176.0" width="390.0" height="844.0" rx="30" fill="none" opacity="1" stroke="#D8D8DE" stroke-width="1"/>
+</g>
+<text x="1159.0" y="1054.0" font-family="SF Pro Display" font-size="14" font-weight="600" fill="#111114" text-anchor="middle" letter-spacing="0.3" opacity="1.0">06 · Top 5 songs</text>
+<text x="1159.0" y="1074.0" font-family="SF Pro Display" font-size="12" font-weight="400" fill="#5E5E66" text-anchor="middle" letter-spacing="0.0" opacity="1.0">hairline rows, rank 01–05</text>
+<g>
+<clipPath id="clip3"><rect x="1418" y="176" width="390" height="844" rx="30"/></clipPath>
+<rect x="1418.0" y="176.0" width="390.0" height="844.0" rx="30" fill="#000" opacity="1.0"/>
+<g clip-path="url(#clip3)">
+<defs><linearGradient id="t6" x1="0" y1="0" x2="0.7" y2="1"><stop offset="0" stop-color="#6B4A2E"/><stop offset="1" stop-color="#E8B77A"/></linearGradient></defs>
+<rect x="1418.0" y="176.0" width="390.0" height="844.0" rx="0" fill="url(#t6)" opacity="0.45"/>
+<rect x="1418" y="176" width="390" height="844" fill="url(#pageScrim)"/>
+<circle cx="1488.2" cy="277.28" r="429.00000000000006" fill="url(#bloom)" opacity="0.18"/>
+<text x="1613.0" y="418.0" font-family="SF Pro Display" font-size="12" font-weight="600" fill="#9A9AA2" text-anchor="middle" letter-spacing="1.6" opacity="1.0">YOUR TOP ALBUM</text>
+<rect x="1529.0" y="446.0" width="168.0" height="168.0" rx="20" fill="#1C1C1E" opacity="1" stroke="#2A2A2E" stroke-width="1"/>
+<defs><linearGradient id="g7" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6B4A2E"/><stop offset="1" stop-color="#E8B77A"/></linearGradient></defs>
+<rect x="1530.0" y="447.0" width="166" height="166" rx="19" fill="url(#g7)"/>
+<rect x="1530.0" y="447.0" width="166" height="166" rx="19" fill="none" stroke="#000" stroke-opacity="0.26" stroke-width="1"/>
+<circle cx="1613.0" cy="530.0" r="31.5" fill="#000" fill-opacity="0.20"/>
+<circle cx="1613.0" cy="530.0" r="7.5" fill="#FFF" fill-opacity="0.55"/>
+<text x="1613.0" y="668.0" font-family="SF Pro Display" font-size="26" font-weight="700" fill="#F7F7F9" text-anchor="middle" letter-spacing="-0.6" opacity="1.0">Golden Hour</text>
+<rect x="1525.0" y="682.0" width="176.0" height="1.0" rx="0" fill="#2A2A2E" opacity="1.0"/>
+<text x="1613.0" y="712.0" font-family="SF Pro Display" font-size="15" font-weight="400" fill="#9A9AA2" text-anchor="middle" letter-spacing="0.0" opacity="1.0">You’ve listened to this album for 842 minutes!</text>
+<rect x="1442.0" y="996.0" width="342.0" height="2.0" rx="1" fill="#2A2A2E" opacity="1.0"/>
+<rect x="1442.0" y="996.0" width="195.4" height="2.0" rx="1" fill="#F7F7F9" opacity="0.75"/>
+<text x="1448.0" y="210.0" font-family="SF Pro Display" font-size="15" font-weight="600" fill="#F7F7F9" text-anchor="start" letter-spacing="0.0" opacity="1.0">9:41</text>
+<g transform="translate(1716,198)" fill="#F7F7F9" opacity="0.9"><rect x="0" y="8" width="3" height="5" rx="1.5"/><rect x="5" y="6" width="3" height="7" rx="1.5"/><rect x="10" y="4" width="3" height="9" rx="1.5"/><rect x="15" y="2" width="3" height="11" rx="1.5"/></g>
+<g transform="translate(1744,200)" fill="none" stroke="#F7F7F9" stroke-width="1.6" opacity="0.9"><path d="M0 4.5 A 11 11 0 0 1 16 4.5"/><path d="M3 8 A 7 7 0 0 1 13 8"/><circle cx="8" cy="12" r="1.1" fill="#F7F7F9" stroke="none"/></g>
+<g transform="translate(1768,199)"><rect x="0" y="0" width="20" height="11" rx="3.4" fill="none" stroke="#F7F7F9" stroke-width="1.2" opacity="0.55"/><rect x="1.6" y="1.6" width="14" height="7.8" rx="2.2" fill="#F7F7F9" opacity="0.9"/><rect x="21" y="3.6" width="1.8" height="3.8" rx="0.9" fill="#F7F7F9" opacity="0.5"/></g>
+<path d="M1443,243 L1457,257 M1457,243 L1443,257" stroke="#F7F7F9" stroke-width="1.9" stroke-linecap="round" opacity="0.86"/>
+<text x="1613.0" y="255.0" font-family="SF Pro Display" font-size="12" font-weight="400" fill="#9A9AA2" text-anchor="middle" letter-spacing="0.4" opacity="1.0">08 / 14</text>
+<g transform="translate(1767,242)" fill="none" stroke="#F7F7F9" stroke-width="1.7" stroke-linejoin="round" opacity="0.86"><path d="M0 5.2 H4 L8.6 1.4 V14.6 L4 10.8 H0 Z" fill="#F7F7F9" stroke="#F7F7F9" stroke-width="1.2"/><path d="M11.6 4.6 A 5.5 5.5 0 0 1 11.6 11.4"/><path d="M14.2 2.2 A 9 9 0 0 1 14.2 13.8"/></g>
+</g>
+<rect x="1418.0" y="176.0" width="390.0" height="844.0" rx="30" fill="none" opacity="1" stroke="#D8D8DE" stroke-width="1"/>
+</g>
+<text x="1613.0" y="1054.0" font-family="SF Pro Display" font-size="14" font-weight="600" fill="#111114" text-anchor="middle" letter-spacing="0.3" opacity="1.0">08 · Top album</text>
+<text x="1613.0" y="1074.0" font-family="SF Pro Display" font-size="12" font-weight="400" fill="#5E5E66" text-anchor="middle" letter-spacing="0.0" opacity="1.0">cover tints the backdrop</text>
+<text x="56.0" y="1130.0" font-family="SF Pro Display" font-size="12" font-weight="600" fill="#8A8A93" text-anchor="start" letter-spacing="2.4" opacity="1.0">HOME — THE ONLY SURFACE THAT MENTIONS WRAPPED</text>
+<rect x="56.0" y="1144.0" width="390.0" height="120.0" rx="20" fill="#000000" opacity="1.0"/>
+<rect x="56.0" y="1144.0" width="390.0" height="120.0" rx="20" fill="none" opacity="1" stroke="#D8D8DE" stroke-width="1"/>
+<rect x="68.0" y="1152.0" width="366.0" height="104.0" rx="18" fill="#1C1C1E" opacity="1.0"/>
+<rect x="84.0" y="1168.0" width="36.0" height="36.0" rx="18" fill="none" opacity="1" stroke="#FA2D48" stroke-width="1"/>
+<text x="102.0" y="1191.0" font-family="SF Pro Display" font-size="12" font-weight="500" fill="#FA2D48" text-anchor="middle" letter-spacing="0.0" opacity="1.0">26</text>
+<text x="130.0" y="1184.0" font-family="SF Pro Display" font-size="13" font-weight="500" fill="#F7F7F9" text-anchor="start" letter-spacing="0.0" opacity="1.0">Your 2026 Wrapped</text>
+<text x="130.0" y="1201.0" font-family="SF Pro Display" font-size="11" font-weight="400" fill="#98989F" text-anchor="start" letter-spacing="0.0" opacity="1.0">Your listening year, ready in a minute</text>
+<rect x="359.9" y="1168.0" width="58.1" height="30.0" rx="15" fill="#F7F7F9" opacity="1.0"/>
+<text x="389.0" y="1188.0" font-family="SF Pro Display" font-size="13" font-weight="500" fill="#000000" text-anchor="middle" letter-spacing="0.0" opacity="1.0">Open</text>
+<text x="414.0" y="1238.0" font-family="SF Pro Display" font-size="11" font-weight="500" fill="#98989F" text-anchor="end" letter-spacing="0.0" opacity="1.0">Not now</text>
+<text x="56.0" y="1280.0" font-family="SF Pro Display" font-size="10" font-weight="600" fill="#8A8A93" text-anchor="start" letter-spacing="0.8" opacity="1.0">Home · dark theme</text>
+<rect x="56.0" y="1304.0" width="390.0" height="120.0" rx="20" fill="#EDEDF0" opacity="1.0"/>
+<rect x="56.0" y="1304.0" width="390.0" height="120.0" rx="20" fill="none" opacity="1" stroke="#D8D8DE" stroke-width="1"/>
+<rect x="68.0" y="1312.0" width="366.0" height="104.0" rx="18" fill="#F2F2F7" opacity="1.0"/>
+<rect x="84.0" y="1328.0" width="36.0" height="36.0" rx="18" fill="none" opacity="1" stroke="#FA2D48" stroke-width="1"/>
+<text x="102.0" y="1351.0" font-family="SF Pro Display" font-size="12" font-weight="500" fill="#FA2D48" text-anchor="middle" letter-spacing="0.0" opacity="1.0">26</text>
+<text x="130.0" y="1344.0" font-family="SF Pro Display" font-size="13" font-weight="500" fill="#111114" text-anchor="start" letter-spacing="0.0" opacity="1.0">Your 2026 Wrapped</text>
+<text x="130.0" y="1361.0" font-family="SF Pro Display" font-size="11" font-weight="400" fill="#6E6E73" text-anchor="start" letter-spacing="0.0" opacity="1.0">Your listening year, ready in a minute</text>
+<rect x="359.9" y="1328.0" width="58.1" height="30.0" rx="15" fill="#111114" opacity="1.0"/>
+<text x="389.0" y="1348.0" font-family="SF Pro Display" font-size="13" font-weight="500" fill="#EDEDF0" text-anchor="middle" letter-spacing="0.0" opacity="1.0">Open</text>
+<text x="414.0" y="1398.0" font-family="SF Pro Display" font-size="11" font-weight="500" fill="#6E6E73" text-anchor="end" letter-spacing="0.0" opacity="1.0">Not now</text>
+<text x="56.0" y="1440.0" font-family="SF Pro Display" font-size="10" font-weight="600" fill="#8A8A93" text-anchor="start" letter-spacing="0.8" opacity="1.0">Home · light theme</text>
+<text x="56.0" y="1474.0" font-family="SF Pro Display" font-size="12" font-weight="400" fill="#5E5E66" text-anchor="start" letter-spacing="0.0" opacity="1.0">One card per year · opens only when tapped · “Not now” ends it until the next Wrapped</text>
+<text x="56.0" y="1522.0" font-family="SF Pro Display" font-size="12" font-weight="400" fill="#5E5E66" text-anchor="start" letter-spacing="0.0" opacity="1.0">Rendered from WrappedStyle.kt · components/WrappedPage.kt · WrappedBackdrop.kt · WrappedHomeCard.kt  —  SF Pro Display, the font in app/src/main/res/font</text>
+</svg>

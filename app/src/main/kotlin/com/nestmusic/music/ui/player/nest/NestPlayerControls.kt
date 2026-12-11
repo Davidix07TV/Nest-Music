@@ -354,7 +354,11 @@ internal fun NestPortraitCredits(
         ) {
             Icon(
                 imageVector = if (liked) NestPlayerIcons.PlayerStarFilled else NestPlayerIcons.PlayerStar,
-                contentDescription = null,
+                // TalkBack needs the state, not just the action: the star alone does not say
+                // whether the song is already in the library.
+                contentDescription = stringResource(
+                    if (liked) R.string.remove_from_favorites else R.string.add_to_favorites,
+                ),
                 tint = if (liked) ink else ink.copy(alpha = alphas.secondary),
                 modifier = Modifier.size(21.dp),
             )
@@ -370,7 +374,7 @@ internal fun NestPortraitCredits(
         ) {
             Icon(
                 imageVector = NestPlayerIcons.PlayerEllipsis,
-                contentDescription = null,
+                contentDescription = stringResource(R.string.more_options),
                 tint = ink,
                 modifier = Modifier.size(18.dp),
             )
@@ -683,7 +687,7 @@ internal fun NestTransportRow(
                 TransportShapeGlyph(
                     shape = TransportShape.PREVIOUS,
                     tint = ink.copy(alpha = if (canSkipPrevious) 0.94f else 0.36f),
-                    contentDescription = null,
+                    contentDescription = stringResource(R.string.previous),
                     modifier = Modifier
                         .size(skipSize)
                         .graphicsLayer { scaleY = PLAYER_SKIP_ICON_SCALE_Y },
@@ -706,7 +710,7 @@ internal fun NestTransportRow(
                     TransportShapeGlyph(
                         shape = if (isPlaying) TransportShape.PAUSE else TransportShape.PLAY,
                         tint = ink.copy(alpha = 0.96f),
-                        contentDescription = null,
+                        contentDescription = stringResource(if (isPlaying) R.string.pause else R.string.play),
                         modifier = Modifier.fillMaxSize(),
                     )
                 }
@@ -720,7 +724,7 @@ internal fun NestTransportRow(
                 TransportShapeGlyph(
                     shape = TransportShape.NEXT,
                     tint = ink.copy(alpha = if (canSkipNext) 0.94f else 0.36f),
-                    contentDescription = null,
+                    contentDescription = stringResource(R.string.next),
                     modifier = Modifier
                         .size(skipSize)
                         .graphicsLayer { scaleY = PLAYER_SKIP_ICON_SCALE_Y },

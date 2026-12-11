@@ -334,7 +334,9 @@ private fun VariantSelectionStep(
         }
 
         Surface(
-            shape = RoundedCornerShape(0.dp),
+            // A full-width action bar still needs a rounded top edge: the no-square-corners rule
+            // applies to sheets and bars, not only to cards.
+            shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
             tonalElevation = 3.dp,
             shadowElevation = 8.dp,
         ) {

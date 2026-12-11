@@ -10,6 +10,7 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.widget.Toast
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -41,7 +42,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SnackbarHost
@@ -129,8 +129,6 @@ import com.nestmusic.music.viewmodels.ArtistViewModel
 import com.valentinilk.shimmer.shimmer
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import androidx.compose.foundation.shape.CircleShape
-import com.nestmusic.music.ui.theme.NestSunsetBrush
 import com.nestmusic.music.ui.theme.useNestUi
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
@@ -347,11 +345,10 @@ fun ArtistScreen(
                                 // Artist Name
                                 Text(
                                     text = artistName ?: "Unknown",
-                                    style = MaterialTheme.typography.headlineLarge,
-                                    fontWeight = FontWeight.Bold,
+                                    style = MaterialTheme.typography.headlineMedium,
+                                    fontWeight = FontWeight.SemiBold,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
-                                    fontSize = 32.sp,
                                     modifier = Modifier.padding(bottom = 16.dp),
                                 )
 
@@ -365,22 +362,39 @@ fun ArtistScreen(
                                         onClick = {
                                             viewModel.toggleChannelSubscription()
                                         },
+                                        // Unsubscribed reads as the call to action (tinted), subscribed
+                                        // falls back to a quiet outlined state. Red is reserved for
+                                        // real errors, not for a normal button.
                                         colors =
                                             ButtonDefaults.outlinedButtonColors(
                                                 containerColor =
                                                     if (isChannelSubscribed) {
-                                                        MaterialTheme.colorScheme.surface
-                                                    } else {
                                                         Color.Transparent
+                                                    } else {
+                                                        MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
+                                                    },
+                                                contentColor =
+                                                    if (isChannelSubscribed) {
+                                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                                    } else {
+                                                        MaterialTheme.colorScheme.primary
                                                     },
                                             ),
+                                        border = BorderStroke(
+                                            1.dp,
+                                            if (isChannelSubscribed) {
+                                                MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)
+                                            } else {
+                                                MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)
+                                            },
+                                        ),
                                         shape = RoundedCornerShape(50),
                                         modifier = Modifier.height(40.dp),
                                     ) {
                                         Text(
                                             text = stringResource(if (isChannelSubscribed) R.string.subscribed else R.string.subscribe),
                                             fontSize = 14.sp,
-                                            color = if (!isChannelSubscribed) MaterialTheme.colorScheme.error else LocalContentColor.current,
+                                            fontWeight = FontWeight.Medium,
                                         )
                                     }
 
@@ -425,14 +439,14 @@ fun ArtistScreen(
                                                         Modifier
                                                             .size(48.dp)
                                                             .background(
-                                                                MaterialTheme.colorScheme.primary,
+                                                                MaterialTheme.colorScheme.surfaceContainerHighest,
                                                                 RoundedCornerShape(24.dp),
                                                             ),
                                                 ) {
                                                     Icon(
                                                         painter = painterResource(R.drawable.shuffle),
-                                                        contentDescription = "Shuffle",
-                                                        tint = MaterialTheme.colorScheme.onPrimary,
+                                                        contentDescription = null,
+                                                        tint = MaterialTheme.colorScheme.onSurface,
                                                         modifier = Modifier.size(20.dp),
                                                     )
                                                 }
@@ -468,9 +482,9 @@ fun ArtistScreen(
                             ) {
                                 if (showArtistDescription && (!description.isNullOrEmpty() || !descriptionRuns.isNullOrEmpty())) {
                                     Text(
-                                        text = stringResource(R.string.about_artist),
-                                        style = MaterialTheme.typography.titleMedium,
-                                        fontWeight = FontWeight.Bold,
+                                        text = stringResource(R.string.about_artist).uppercase(),
+                                        style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 1.1.sp),
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier.padding(bottom = 8.dp),
                                     )
                                 }
@@ -977,10 +991,10 @@ fun ArtistScreen(
                     val smallModifier = Modifier.padding(16.dp).offset(x = (-4).dp) // Align center with standard FAB (56dp vs 48dp)
                     if (nestUi) {
                         androidx.compose.material3.SmallFloatingActionButton(
-                            modifier = smallModifier.background(NestSunsetBrush, CircleShape),
+                            modifier = smallModifier,
                             onClick = onPlayAllClick,
-                            containerColor = Color.Transparent,
-                            contentColor = Color.White,
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary,
                         ) {
                             Icon(
                                 painter = painterResource(R.drawable.play),
@@ -1000,12 +1014,10 @@ fun ArtistScreen(
                     }
                 } else if (nestUi) {
                     androidx.compose.material3.FloatingActionButton(
-                        modifier = Modifier
-                            .padding(16.dp)
-                            .background(NestSunsetBrush, CircleShape),
+                        modifier = Modifier.padding(16.dp),
                         onClick = onPlayAllClick,
-                        containerColor = Color.Transparent,
-                        contentColor = Color.White,
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary,
                     ) {
                         Icon(
                             painter = painterResource(R.drawable.play),

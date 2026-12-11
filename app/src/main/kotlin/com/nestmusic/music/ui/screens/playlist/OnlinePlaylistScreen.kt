@@ -6,7 +6,6 @@
 package com.nestmusic.music.ui.screens.playlist
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.background
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -27,7 +26,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ContainedLoadingIndicator
@@ -112,8 +110,7 @@ import com.nestmusic.music.viewmodels.OnlinePlaylistViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import com.nestmusic.music.ui.theme.useNestUi
-import com.nestmusic.music.ui.theme.NestSunsetBrush
+import com.nestmusic.music.ui.theme.NestCorners
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -541,10 +538,9 @@ private fun OnlinePlaylistHeader(
                     .size(240.dp)
                     .shadow(
                         elevation = 24.dp,
-                        shape = RoundedCornerShape(3.dp),
-                        spotColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.3f),
+                        shape = NestCorners.cardShape(),
                     ),
-            shape = RoundedCornerShape(3.dp),
+            shape = NestCorners.cardShape(),
         ) {
             AsyncImage(
                 model = ImageRequest.Builder(LocalContext.current).data(playlist.thumbnail?.resize(1080, 1080)).build(),
@@ -712,8 +708,7 @@ private fun OnlinePlaylistHeader(
                 }
             }
 
-            // Play Button - Larger primary circular button
-            val nestUi = useNestUi()
+            // Play Button - the single accent surface on the screen.
             Surface(
                 onClick = {
                     if (!isListenTogetherGuest && songs.isNotEmpty()) {
@@ -727,11 +722,9 @@ private fun OnlinePlaylistHeader(
                         )
                     }
                 },
-                color = if (nestUi) Color.Transparent else MaterialTheme.colorScheme.primary,
+                color = MaterialTheme.colorScheme.primary,
                 shape = CircleShape,
-                modifier = Modifier
-                    .size(72.dp)
-                    .then(if (nestUi) Modifier.background(NestSunsetBrush) else Modifier),
+                modifier = Modifier.size(64.dp),
             ) {
                 Box(
                     contentAlignment = Alignment.Center,
@@ -740,8 +733,8 @@ private fun OnlinePlaylistHeader(
                     Icon(
                         painter = painterResource(R.drawable.play),
                         contentDescription = stringResource(R.string.play),
-                        tint = if (nestUi) Color.White else MaterialTheme.colorScheme.onPrimary,
-                        modifier = Modifier.size(32.dp),
+                        tint = MaterialTheme.colorScheme.onPrimary,
+                        modifier = Modifier.size(28.dp),
                     )
                 }
             }

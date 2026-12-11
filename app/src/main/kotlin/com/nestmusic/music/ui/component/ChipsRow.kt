@@ -54,6 +54,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.nestmusic.music.R
 import com.nestmusic.music.ui.screens.OptionStats
+import com.nestmusic.music.ui.theme.NestCorners
+import com.nestmusic.music.ui.theme.NestSpacing
 import com.nestmusic.music.ui.theme.useNestUi
 
 @Composable
@@ -71,24 +73,54 @@ fun <E> ChipsRow(
             .horizontalScroll(rememberScrollState())
             .windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Horizontal)),
     ) {
-        Spacer(Modifier.width(12.dp))
-
         val nestUi = useNestUi()
+
+        // One gutter shared with section titles, so chips, titles and list rows all start on the
+        // same vertical line. Classic keeps its own tighter inset.
+        Spacer(Modifier.width(if (nestUi) NestSpacing.gutter - 8.dp else 12.dp))
 
         chips.forEach { (value, label) ->
             val selected = currentValue == value
+            // Selected chips are tinted, not filled with the accent: a row of solid crimson pills
+            // competes with the content below it and reads as decoration.
             FilterChip(
-                label = { Text(label) },
+                label = {
+                    Text(
+                        text = label,
+                        style = if (nestUi) MaterialTheme.typography.labelLarge else MaterialTheme.typography.labelMedium,
+                    )
+                },
                 selected = selected,
                 colors = FilterChipDefaults.filterChipColors(
-                    containerColor = if (nestUi) MaterialTheme.colorScheme.surfaceContainerHigh else containerColor,
+                    containerColor = if (nestUi) MaterialTheme.colorScheme.surfaceContainer else containerColor,
                     labelColor = if (nestUi) MaterialTheme.colorScheme.onSurfaceVariant else Color.Unspecified,
-                    selectedContainerColor = if (nestUi) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondaryContainer,
-                    selectedLabelColor = if (nestUi) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSecondaryContainer,
+                    selectedContainerColor = if (nestUi) {
+                        MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)
+                    } else {
+                        MaterialTheme.colorScheme.secondaryContainer
+                    },
+                    selectedLabelColor = if (nestUi) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.onSecondaryContainer
+                    },
                 ),
                 onClick = { onValueUpdate(value) },
-                shape = RoundedCornerShape(if (nestUi) 999.dp else 16.dp),
-                border = null
+                shape = if (nestUi) NestCorners.rowShape() else RoundedCornerShape(16.dp),
+                border = if (nestUi) {
+                    // Selected chips keep a 1dp accent border, unselected a hairline: the state is
+                    // readable without relying on tint alone (contrast, not only colour).
+                    FilterChipDefaults.filterChipBorder(
+                        enabled = true,
+                        selected = selected,
+                        borderColor = MaterialTheme.colorScheme.outlineVariant,
+                        selectedBorderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.45f),
+                        borderWidth = 1.dp,
+                        selectedBorderWidth = 1.dp,
+                    )
+                } else {
+                    null
+                },
             )
 
             Spacer(Modifier.width(8.dp))
@@ -115,11 +147,12 @@ fun <Int> ChoiceChipsRow(
         label = "",
     )
 
+    val nestUi = useNestUi()
     Row(
         modifier =
         modifier
             .fillMaxWidth()
-            .padding(start = 12.dp)
+            .padding(start = if (nestUi) NestSpacing.gutter - 8.dp else 12.dp)
             .windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Horizontal)),
     ) {
         var expanded by remember { mutableStateOf(false) }
@@ -130,6 +163,16 @@ fun <Int> ChoiceChipsRow(
                     expanded = !expanded
                     expandIconDegree -= 180
                 },
+                trailingIcon = {
+                    Icon(
+                        painter = painterResource(R.drawable.expand_more),
+                        contentDescription = null,
+                        modifier = Modifier.graphicsLayer(rotationZ = rotationAnimation),
+                    )
+                },
+                // Period selector: same shape language as the filter chips beside it.
+                shape = if (nestUi) NestCorners.rowShape() else RoundedCornerShape(16.dp),
+                border = null,
                 label = {
                     Text(
                         text =
@@ -139,20 +182,12 @@ fun <Int> ChoiceChipsRow(
                             OptionStats.YEARS -> stringResource(id = R.string.years)
                             OptionStats.CONTINUOUS -> stringResource(id = R.string.continuous)
                         },
+                        style = MaterialTheme.typography.labelLarge,
                     )
                 },
-                trailingIcon = {
-                    Icon(
-                        painter = painterResource(R.drawable.expand_more),
-                        contentDescription = null,
-                        modifier = Modifier.graphicsLayer(rotationZ = rotationAnimation),
-                    )
-                },
-                shape = RoundedCornerShape(16.dp),
-                border = null,
                 colors = AssistChipDefaults.assistChipColors(
                     containerColor = containerColor,
-                    labelColor = MaterialTheme.colorScheme.onSurface
+                    labelColor = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             )
 
@@ -195,22 +230,39 @@ fun <Int> ChoiceChipsRow(
                     .horizontalScroll(rememberScrollState())
                     .windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Horizontal)),
             ) {
-            val nestUi = useNestUi()
-
             chips.forEach { (value, label) ->
                 Spacer(Modifier.width(8.dp))
 
                 val selected = currentValue == value
                 FilterChip(
-                    label = { Text(label) },
+                    label = {
+                        Text(
+                            text = label,
+                            style = if (nestUi) {
+                                MaterialTheme.typography.labelLarge
+                            } else {
+                                MaterialTheme.typography.labelMedium
+                            },
+                        )
+                    },
                     selected = selected,
                     colors = FilterChipDefaults.filterChipColors(
-                        containerColor = if (nestUi && selected) MaterialTheme.colorScheme.primaryContainer else containerColor,
-                        labelColor = if (nestUi && selected) MaterialTheme.colorScheme.onPrimaryContainer else Color.Unspecified,
+                        containerColor = if (nestUi) MaterialTheme.colorScheme.surfaceContainer else containerColor,
+                        labelColor = if (nestUi) MaterialTheme.colorScheme.onSurfaceVariant else Color.Unspecified,
+                        selectedContainerColor = if (nestUi) {
+                            MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)
+                        } else {
+                            MaterialTheme.colorScheme.primaryContainer
+                        },
+                        selectedLabelColor = if (nestUi) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.onPrimaryContainer
+                        },
                     ),
                     onClick = { onValueUpdate(value) },
-                    shape = RoundedCornerShape(16.dp),
-                    border = null
+                    shape = if (nestUi) NestCorners.rowShape() else RoundedCornerShape(16.dp),
+                    border = null,
                 )
             }
             }

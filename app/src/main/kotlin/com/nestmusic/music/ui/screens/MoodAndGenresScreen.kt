@@ -31,6 +31,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -41,6 +42,8 @@ import com.nestmusic.music.ui.component.IconButton
 import com.nestmusic.music.ui.component.NavigationTitle
 import com.nestmusic.music.ui.component.shimmer.ListItemPlaceHolder
 import com.nestmusic.music.ui.component.shimmer.ShimmerHost
+import com.nestmusic.music.ui.theme.NestCorners
+import com.nestmusic.music.ui.theme.useNestUi
 import com.nestmusic.music.ui.utils.backToMain
 import com.nestmusic.music.viewmodels.MoodAndGenresViewModel
 
@@ -127,19 +130,29 @@ fun MoodAndGenresButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val nestUi = useNestUi()
     Box(
         contentAlignment = Alignment.CenterStart,
         modifier =
         modifier
             .height(MoodAndGenresButtonHeight)
-            .clip(RoundedCornerShape(6.dp))
-            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .clip(if (nestUi) NestCorners.rowShape() else RoundedCornerShape(6.dp))
+            .background(
+                if (nestUi) {
+                    MaterialTheme.colorScheme.surfaceContainerHigh
+                } else {
+                    MaterialTheme.colorScheme.surfaceContainer
+                },
+            )
             .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp),
+            .padding(horizontal = if (nestUi) 14.dp else 12.dp),
     ) {
+        // A genre tile is a destination, not a tag: it gets the row title weight so the grid reads
+        // as a menu you can scan rather than a wall of small labels.
         Text(
             text = title,
-            style = MaterialTheme.typography.labelLarge,
+            style = if (nestUi) MaterialTheme.typography.titleSmall else MaterialTheme.typography.labelLarge,
+            fontWeight = if (nestUi) FontWeight.Medium else null,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )

@@ -1,143 +1,170 @@
+/**
+ * Metrolist Project (C) 2026
+ * Licensed under GPL-3.0 | See git history for contributors
+ */
+
 package com.nestmusic.music.ui.screens.wrapped.pages
 
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nestmusic.music.R
 import com.nestmusic.music.ui.screens.wrapped.LocalWrappedManager
 import com.nestmusic.music.ui.screens.wrapped.PlaylistCreationState
 import com.nestmusic.music.ui.screens.wrapped.WrappedConstants
-import com.nestmusic.music.ui.screens.wrapped.components.AnimatedBackground
-import com.nestmusic.music.ui.screens.wrapped.components.AutoResizingText
-import com.nestmusic.music.ui.screens.wrapped.components.ShapeType
-import com.nestmusic.music.ui.theme.bbh_bartle
-import kotlinx.coroutines.delay
+import com.nestmusic.music.ui.screens.wrapped.WrappedStyle
+import com.nestmusic.music.ui.screens.wrapped.components.Reveal
+import com.nestmusic.music.ui.screens.wrapped.components.WrappedBackdrop
+import com.nestmusic.music.ui.screens.wrapped.components.WrappedPage
 import kotlin.random.Random
 
+/**
+ * Playlist slide: the year's cover, its name and one action. The action turns into the saved
+ * state in place, so the page never shows two buttons for the same thing.
+ */
 @Composable
-fun PlaylistPage() {
+fun PlaylistPage(isVisible: Boolean) {
     val manager = LocalWrappedManager.current
     val state by manager.state.collectAsStateWithLifecycle()
-    val playlistCreationState = state.playlistCreationState
+    val creation = state.playlistCreationState
 
-    // Each Wrapped year has its own playlist covers; when we run out of
-    // prepared artworks the playlist is created without a thumbnail.
-    val playlistImageRes = remember {
-        WrappedConstants.playlistCovers(WrappedConstants.YEAR)?.let { covers ->
-            if (Random.nextBoolean()) covers.first else covers.second
-        }
-    }
-
-    var startAnimation by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) {
-        delay(200)
-        startAnimation = true
-    }
-
-    val contentAlpha by animateFloatAsState(
-        targetValue = if (startAnimation) 1f else 0f,
-        animationSpec = tween(durationMillis = 800, delayMillis = 200)
-    )
-
-    Box(modifier = Modifier.fillMaxSize()) {
-        AnimatedBackground(shapeTypes = listOf(ShapeType.Circle))
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(32.dp)
-                .alpha(contentAlpha),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            AutoResizingText(
-                text = stringResource(R.string.wrapped_playlist_ready),
-                style = TextStyle(
-                    fontFamily = bbh_bartle,
-                    fontSize = 40.sp,
-                    color = Color.White,
-                    textAlign = TextAlign.Center,
-                    lineHeight = 48.sp
-                )
-            )
-            Spacer(modifier = Modifier.height(32.dp))
-            if (playlistImageRes != null) {
-                Image(
-                    painter = painterResource(id = playlistImageRes),
-                    contentDescription = stringResource(R.string.album_cover_desc),
-                    modifier = Modifier
-                        .size(256.dp)
-                        .clip(RoundedCornerShape(3.dp))
-                )
-                Spacer(modifier = Modifier.height(24.dp))
+    // Each Wrapped year has its own playlist covers; when we run out of prepared artworks the
+    // playlist is created without a thumbnail.
+    val playlistImageRes =
+        remember {
+            WrappedConstants.playlistCovers(WrappedConstants.YEAR)?.let { covers ->
+                if (Random.nextBoolean()) covers.first else covers.second
             }
-            Text(
-                text = stringResource(R.string.wrapped_playlist_title, WrappedConstants.YEAR),
-                style = TextStyle(
-                    fontSize = 22.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color.White
-                )
-            )
-            Spacer(modifier = Modifier.height(48.dp))
-            Button(
-                onClick = {
-                    if (playlistCreationState == PlaylistCreationState.Idle) {
-                        manager.createPlaylist(playlistImageRes)
-                    }
-                },
-                shape = CircleShape,
-                colors = ButtonDefaults.buttonColors(containerColor = Color.White),
-                modifier = Modifier.height(50.dp)
-            ) {
-                when (playlistCreationState) {
-                    is PlaylistCreationState.Idle -> Text(
-                        text = stringResource(R.string.wrapped_create_playlist),
-                        style = TextStyle(color = Color.Black, fontWeight = FontWeight.Bold)
-                    )
-                    is PlaylistCreationState.Creating -> CircularProgressIndicator(
-                        modifier = Modifier.size(24.dp),
-                        color = Color.Black,
-                        strokeWidth = 2.dp
-                    )
-                    is PlaylistCreationState.Success -> Text(
-                        text = stringResource(R.string.wrapped_playlist_saved),
-                        style = TextStyle(color = Color.Black, fontWeight = FontWeight.Bold)
+        }
+
+    WrappedBackdrop(topBiased = false) {
+        WrappedPage(
+            eyebrow = stringResource(R.string.wrapped_eyebrow_playlist),
+            visible = isVisible,
+        ) {
+            Spacer(Modifier.height(26.dp))
+
+            if (playlistImageRes != null) {
+                Reveal(visible = isVisible, delayMillis = 80) {
+                    Image(
+                        painter = painterResource(playlistImageRes),
+                        contentDescription = stringResource(R.string.wrapped_playlist_cover_desc),
+                        modifier =
+                            Modifier
+                                .size(196.dp)
+                                .clip(RoundedCornerShape(20.dp)),
                     )
                 }
+                Spacer(Modifier.height(24.dp))
+            }
+
+            Reveal(visible = isVisible, delayMillis = 160) {
+                Text(
+                    text = stringResource(R.string.wrapped_playlist_title, WrappedConstants.YEAR.toString()),
+                    style = WrappedStyle.title().copy(fontSize = 24.sp),
+                    textAlign = TextAlign.Center,
+                )
+            }
+
+            Spacer(Modifier.height(10.dp))
+
+            Reveal(visible = isVisible, delayMillis = 220) {
+                Text(
+                    text = stringResource(R.string.wrapped_playlist_hint),
+                    style = WrappedStyle.body().copy(textAlign = TextAlign.Center, fontSize = 14.sp),
+                )
+            }
+
+            Spacer(Modifier.height(30.dp))
+
+            Reveal(visible = isVisible, delayMillis = 300) {
+                PlaylistAction(
+                    creation = creation,
+                    onCreate = {
+                        if (creation == PlaylistCreationState.Idle) {
+                            manager.createPlaylist(playlistImageRes)
+                        }
+                    },
+                )
             }
         }
+    }
+}
+
+@Composable
+private fun PlaylistAction(
+    creation: PlaylistCreationState,
+    onCreate: () -> Unit,
+) {
+    val saved = creation == PlaylistCreationState.Success
+    val creating = creation == PlaylistCreationState.Creating
+
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .height(52.dp)
+                .clip(CircleShape)
+                .background(if (saved) WrappedStyle.SurfaceRaised else WrappedStyle.Ink)
+                .clickable(
+                    enabled = creation == PlaylistCreationState.Idle,
+                    role = Role.Button,
+                    onClick = onCreate,
+                ),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center,
+    ) {
+        when {
+            creating -> {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(16.dp),
+                    strokeWidth = 2.dp,
+                    color = Color(0xFF0A0A0B),
+                )
+                Spacer(Modifier.size(10.dp))
+            }
+            else -> Unit
+        }
+        Text(
+            text =
+                stringResource(
+                    when {
+                        saved -> R.string.wrapped_playlist_saved
+                        creating -> R.string.wrapped_playlist_saving
+                        else -> R.string.wrapped_create_playlist
+                    },
+                ),
+            style =
+                WrappedStyle.body().copy(
+                    color = if (saved) WrappedStyle.InkMuted else Color(0xFF0A0A0B),
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 15.sp,
+                ),
+        )
     }
 }

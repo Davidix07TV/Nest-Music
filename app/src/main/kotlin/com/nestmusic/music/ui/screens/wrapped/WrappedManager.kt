@@ -111,8 +111,9 @@ class WrappedManager(
         withContext(Dispatchers.IO) {
             val playlistMap = mutableMapOf<WrappedScreenType, String>()
 
-            // Intro Part: Random song from top 6-30
-            val introSongPool = topSongs.subList(5, topSongs.size)
+            // Intro Part: Random song from top 6-30. An early year can hold fewer than six
+            // tracks, and subList would throw there, so the range is clamped instead.
+            val introSongPool = topSongs.subList(5.coerceAtMost(topSongs.size), topSongs.size)
             val introSong = introSongPool.randomOrNull()?.id ?: topSongs.last().id
             playlistMap[WrappedScreenType.Welcome] = introSong
             playlistMap[WrappedScreenType.MinutesTease] = introSong
@@ -166,8 +167,8 @@ class WrappedManager(
             playlistMap[WrappedScreenType.Top5Artists] = artistSong
 
             // End Part
-            val endSongPool = topSongs.subList(2, 5)
-            val endSong = endSongPool.randomOrNull()?.id ?: topSongs[2].id
+            val endSongPool = topSongs.subList(2.coerceAtMost(topSongs.size), 5.coerceAtMost(topSongs.size))
+            val endSong = endSongPool.randomOrNull()?.id ?: topSongs.first().id
             playlistMap[WrappedScreenType.Playlist] = endSong
             playlistMap[WrappedScreenType.Conclusion] = "2-p9DM2Xvsc"
 
@@ -176,10 +177,37 @@ class WrappedManager(
         }
     }
 
+    /**
+     * Counts the year once.
+     *
+     * Both the Home card and the Wrapped screen ask for this, so the status check keeps two
+     * concurrent callers from running the same eight queries twice, and a failure now lands in
+     * [WrappedDataStatus.Failed] instead of throwing out of the composable that asked.
+     */
     suspend fun prepare() {
-        if (_state.value.isDataReady) return
+        when (_state.value.status) {
+            WrappedDataStatus.Ready, WrappedDataStatus.Preparing -> return
+            else -> Unit
+        }
+        _state.update { it.copy(status = WrappedDataStatus.Preparing, isDataReady = false) }
         Timber.tag("WrappedManager").d("Starting Wrapped data preparation")
 
+        try {
+            loadYear()
+        } catch (e: Exception) {
+            Timber.tag("WrappedManager").e(e, "Wrapped data preparation failed")
+            _state.update { it.copy(status = WrappedDataStatus.Failed, isDataReady = false) }
+        }
+    }
+
+    /** Drops the failed status and counts the year again. */
+    suspend fun retry() {
+        if (_state.value.status == WrappedDataStatus.Preparing) return
+        _state.update { it.copy(status = WrappedDataStatus.Idle, isDataReady = false) }
+        prepare()
+    }
+
+    private suspend fun loadYear() {
         val fromTimestamp = LocalDateTime.of(WrappedConstants.YEAR, 1, 1, 0, 0, 0)
         val toTimestamp = LocalDateTime.of(WrappedConstants.YEAR, 12, 31, 23, 59, 59)
 
@@ -226,7 +254,7 @@ class WrappedManager(
         }
 
         generatePlaylistMap()
-        _state.update { it.copy(isDataReady = true) }
+        _state.update { it.copy(status = WrappedDataStatus.Ready, isDataReady = true) }
         Timber.tag("WrappedManager").d("Wrapped data preparation finished")
     }
 

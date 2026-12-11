@@ -39,6 +39,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -61,6 +62,8 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.nestmusic.music.ui.theme.NestCorners
+import com.nestmusic.music.ui.theme.useNestUi
 
 @ExperimentalMaterial3Api
 @Composable
@@ -85,8 +88,16 @@ fun TopSearch(
     focusRequester: FocusRequester = remember { FocusRequester() },
     content: @Composable ColumnScope.() -> Unit = {},
 ) {
+    val nestUi = useNestUi()
     Box(modifier = modifier) {
         TopAppBar(
+            colors = if (nestUi) {
+                TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.background,
+                )
+            } else {
+                colors
+            },
             title = {
                 SearchBarInputField(
                     query = query,
@@ -123,7 +134,6 @@ fun TopSearch(
                     trailingIcon()
                 }
             },
-            colors = colors,
             scrollBehavior = scrollBehavior,
             windowInsets = windowInsets
         )
@@ -168,11 +178,25 @@ private fun SearchBarInputField(
         if (focused) colors.focusedTextColor else colors.unfocusedTextColor
     }
 
+    val nestUi = useNestUi()
+    // The decoration box must not paint a second, square container inside the rounded field, so it
+    // inherits the same silhouette as the row that already draws the surface.
+    val fieldShape = if (nestUi) NestCorners.rowShape() else RoundedCornerShape(12.dp)
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
             .fillMaxWidth()
-            .height(InputFieldHeight),
+            .height(InputFieldHeight)
+            .then(
+                if (nestUi) {
+                    Modifier
+                        .padding(end = 8.dp)
+                        .clip(fieldShape)
+                        .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                } else {
+                    Modifier
+                }
+            ),
     ) {
         if (leadingIcon != null) {
             Spacer(Modifier.width(SearchBarIconOffsetX))
@@ -223,7 +247,7 @@ private fun SearchBarInputField(
                     visualTransformation = VisualTransformation.None,
                     interactionSource = interactionSource,
                     placeholder = placeholder,
-                    shape = RoundedCornerShape(0.dp),
+                    shape = fieldShape,
                     colors = colors,
                     contentPadding = PaddingValues(),
                     container = {},

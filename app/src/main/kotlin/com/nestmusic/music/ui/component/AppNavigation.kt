@@ -87,7 +87,6 @@ import com.nestmusic.music.ui.component.floatingtabbar.GlassSelectionPill
 import com.nestmusic.music.ui.component.floatingtabbar.PILL_GROW_HEIGHT
 import com.nestmusic.music.ui.component.floatingtabbar.pillPlacement
 import com.nestmusic.music.ui.screens.Screens
-import com.nestmusic.music.ui.theme.NestSunsetBrushHorizontal
 import com.nestmusic.music.ui.theme.useNestUi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
@@ -268,11 +267,9 @@ private fun NestMusicGlassNavBar(
         lastHapticTab = selectedGroupIndex
     }
 
-    val indicatorColor = if (isDark) {
-        Color.White.copy(alpha = 0.14f)
-    } else {
-        Color.Black.copy(alpha = 0.09f)
-    }
+    // The selected tab is marked by a tinted capsule plus a slightly heavier label, not by a
+    // bright fill: navigation should stay quiet while the content scrolls behind it.
+    val indicatorColor = MaterialTheme.colorScheme.primary.copy(alpha = if (isDark) 0.18f else 0.12f)
     val activeContentColor = MaterialTheme.colorScheme.primary
     val inactiveContentColor = if (isDark) {
         Color.White.copy(alpha = 0.85f)
@@ -442,7 +439,7 @@ private fun NestMusicGlassNavBar(
                                             Text(
                                                 text = stringResource(screen.titleId),
                                                 style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.5.sp),
-                                                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+                                                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
                                                 color = tint,
                                                 maxLines = 1,
                                                 overflow = TextOverflow.Ellipsis,
@@ -515,7 +512,9 @@ private fun NestMusicGlassNavBar(
                         )
                         .then(
                             if (isSearchSelected) {
-                                Modifier.background(indicatorColor, CircleShape)
+                                // Search is a standalone circle, so its active state is a tinted ring
+                                // rather than the tab capsule's fill.
+                                Modifier.background(MaterialTheme.colorScheme.surfaceContainerHighest, CircleShape)
                             } else {
                                 Modifier
                             },
@@ -600,9 +599,13 @@ private fun EmberRail(
                 Box(
                     modifier = Modifier
                         .size(46.dp)
-                        .clip(RoundedCornerShape(16.dp))
+                        .clip(RoundedCornerShape(14.dp))
                         .then(
-                            if (isSelected) Modifier.background(NestSunsetBrushHorizontal) else Modifier,
+                            if (isSelected) {
+                                Modifier.background(MaterialTheme.colorScheme.primary.copy(alpha = 0.16f))
+                            } else {
+                                Modifier
+                            },
                         )
                         .clickable(
                             interactionSource = interactionSource,
@@ -616,7 +619,11 @@ private fun EmberRail(
                     Icon(
                         painter = painterResource(iconRes),
                         contentDescription = stringResource(screen.titleId),
-                        tint = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+                        tint = if (isSelected) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
                     )
                 }
             }

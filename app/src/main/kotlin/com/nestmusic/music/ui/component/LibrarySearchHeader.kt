@@ -101,6 +101,7 @@ fun LibrarySearchEmptyPlaceholder(
     EmptyPlaceholder(
         icon = icon,
         text = text ?: stringResource(R.string.no_results_found),
+        description = stringResource(R.string.search_empty_hint),
         modifier = modifier,
     )
 }

@@ -28,5 +28,19 @@ private fun outfit(weight: FontWeight) = Font(
     variationSettings = FontVariation.Settings(FontVariation.weight(weight.weight)),
 )
 
-/** Kept as an alias to SF Pro Display so every screen shares uniform Apple Music typography. */
-val OutfitFamily = SFProDisplayFamily
+/**
+ * Outfit, the interface voice of Nest Music.
+ *
+ * Outfit is a variable font already shipped in the repository (`res/font/outfit_wght.ttf`). It is
+ * geometric and slightly warm, which keeps small labels legible on true black without shouting.
+ * SF Pro Display stays the original Apple Music player family; the redesigned interface and
+ * Wrapped use Outfit.
+ */
+val OutfitFamily = FontFamily(
+    outfit(FontWeight.Light),
+    outfit(FontWeight.Normal),
+    outfit(FontWeight.Medium),
+    outfit(FontWeight.SemiBold),
+    outfit(FontWeight.Bold),
+    outfit(FontWeight.ExtraBold),
+)

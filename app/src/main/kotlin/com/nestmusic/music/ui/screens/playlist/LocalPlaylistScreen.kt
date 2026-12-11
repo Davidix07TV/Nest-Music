@@ -14,7 +14,6 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.background
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -162,8 +161,7 @@ import kotlinx.coroutines.withContext
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
 import java.time.LocalDateTime
-import com.nestmusic.music.ui.theme.useNestUi
-import com.nestmusic.music.ui.theme.NestSunsetBrush
+import com.nestmusic.music.ui.theme.NestCorners
 
 @SuppressLint("RememberReturnType")
 @OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
@@ -1090,9 +1088,9 @@ fun LocalPlaylistHeader(
                                 .size(240.dp)
                                 .shadow(
                                     elevation = 16.dp,
-                                    shape = RoundedCornerShape(3.dp),
+                                    shape = NestCorners.cardShape(),
                                 ),
-                        shape = RoundedCornerShape(3.dp),
+                        shape = NestCorners.cardShape(),
                         color = MaterialTheme.colorScheme.surfaceVariant,
                     ) {
                         Box(
@@ -1116,10 +1114,9 @@ fun LocalPlaylistHeader(
                                 .size(240.dp)
                                 .shadow(
                                     elevation = 24.dp,
-                                    shape = RoundedCornerShape(3.dp),
-                                    spotColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.3f),
+                                    shape = NestCorners.cardShape(),
                                 ),
-                        shape = RoundedCornerShape(3.dp),
+                        shape = NestCorners.cardShape(),
                     ) {
                         AsyncImage(
                             model = overrideThumbnail.value ?: playlist.thumbnails[0],
@@ -1185,10 +1182,9 @@ fun LocalPlaylistHeader(
                                 .size(240.dp)
                                 .shadow(
                                     elevation = 24.dp,
-                                    shape = RoundedCornerShape(3.dp),
-                                    spotColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.3f),
+                                    shape = NestCorners.cardShape(),
                                 ),
-                        shape = RoundedCornerShape(3.dp),
+                        shape = NestCorners.cardShape(),
                     ) {
                         Box(modifier = Modifier.fillMaxSize()) {
                             listOf(
@@ -1265,7 +1261,7 @@ fun LocalPlaylistHeader(
         Text(
             text = playlist.playlist.name,
             style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold,
+            fontWeight = FontWeight.SemiBold,
             textAlign = TextAlign.Center,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
@@ -1364,7 +1360,7 @@ fun LocalPlaylistHeader(
                     )
                 },
                 shape = CircleShape,
-                color = MaterialTheme.colorScheme.surfaceVariant,
+                color = MaterialTheme.colorScheme.surfaceContainerHighest,
                 modifier = Modifier.size(48.dp),
             ) {
                 Box(
@@ -1379,8 +1375,7 @@ fun LocalPlaylistHeader(
                 }
             }
 
-            // Play Button - Larger primary circular button
-            val nestUi = useNestUi()
+            // Play Button - the single accent surface on the screen.
             Surface(
                 onClick = {
                     playerConnection.playQueue(
@@ -1390,11 +1385,9 @@ fun LocalPlaylistHeader(
                         ),
                     )
                 },
-                color = if (nestUi) Color.Transparent else MaterialTheme.colorScheme.primary,
+                color = MaterialTheme.colorScheme.primary,
                 shape = CircleShape,
-                modifier = Modifier
-                    .size(72.dp)
-                    .then(if (nestUi) Modifier.background(NestSunsetBrush) else Modifier),
+                modifier = Modifier.size(64.dp),
             ) {
                 Box(
                     contentAlignment = Alignment.Center,
@@ -1403,8 +1396,8 @@ fun LocalPlaylistHeader(
                     Icon(
                         painter = painterResource(R.drawable.play),
                         contentDescription = stringResource(R.string.play),
-                        tint = if (nestUi) Color.White else MaterialTheme.colorScheme.onPrimary,
-                        modifier = Modifier.size(32.dp),
+                        tint = MaterialTheme.colorScheme.onPrimary,
+                        modifier = Modifier.size(28.dp),
                     )
                 }
             }
@@ -1487,7 +1480,7 @@ fun LocalPlaylistHeader(
                     }
                 },
                 shape = CircleShape,
-                color = MaterialTheme.colorScheme.surfaceVariant,
+                color = MaterialTheme.colorScheme.surfaceContainerHighest,
                 modifier = Modifier.size(48.dp),
             ) {
                 Box(

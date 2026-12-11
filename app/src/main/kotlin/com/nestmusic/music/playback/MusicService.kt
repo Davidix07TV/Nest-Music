@@ -37,6 +37,7 @@ import android.os.PowerManager
 import android.widget.Toast
 import androidx.core.app.NotificationCompat
 import androidx.datastore.preferences.core.Preferences
+import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.getSystemService
 import androidx.core.net.toUri
@@ -173,7 +174,6 @@ import com.nestmusic.music.constants.SkipSilenceInstantKey
 import com.nestmusic.music.constants.SkipSilenceKey
 import com.nestmusic.music.constants.SponsorBlockCategoriesKey
 import com.nestmusic.music.constants.SponsorBlockEnabledKey
-import com.nestmusic.music.constants.StopMusicOnTaskClearKey
 import com.nestmusic.music.db.MusicDatabase
 import com.nestmusic.music.db.entities.Event
 import com.nestmusic.music.db.entities.FormatEntity
@@ -4656,34 +4656,74 @@ class MusicService :
 
     override fun onBind(intent: Intent?) = super.onBind(intent) ?: binder
 
+    /**
+     * The user swiped the task away from the recent-apps screen: end the session for real.
+     *
+     * This is the only callback that fires in that case. Home, Recents and switching apps only
+     * move the task to the background and never get here, so playback keeps running there.
+     *
+     * Media3's default implementation keeps the service alive whenever playback is ongoing, and
+     * keeps a paused session's media card around as well. Both are the opposite of what the user
+     * asked for, so the session is torn down explicitly, paused or playing.
+     */
     override fun onTaskRemoved(rootIntent: Intent?) {
-        if (dataStore.get(StopMusicOnTaskClearKey, false)) {
-            if (!::player.isInitialized) {
-                stopSelf()
-                return
-            }
-            // Remote playback (Cast) is independent of the local ExoPlayer; ending the session
-            // is required or audio keeps playing on the Cast device.
-            runCatching {
-                if (castConnectionHandler?.isCasting?.value == true) {
-                    castConnectionHandler?.disconnect()
-                }
-                player.stop()
-                ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
-                controllerFuture?.let { MediaController.releaseFuture(it) }
-                controllerFuture = null
-                // Media3: coordinates notification/foreground teardown and stopSelf; required when
-                // playback was ongoing (default super.onTaskRemoved keeps the service alive).
-                pauseAllPlayersAndStopSelf()
-            }.onFailure { e ->
-                Timber.tag(TAG).e(e, "Failed to stop playback on task clear")
-                controllerFuture?.let { MediaController.releaseFuture(it) }
-                controllerFuture = null
-                runCatching { pauseAllPlayersAndStopSelf() }.onFailure { stopSelf() }
-            }
+        if (!::player.isInitialized) {
+            stopSelf()
             return
         }
-        super.onTaskRemoved(rootIntent)
+
+        Timber.tag(TAG).i("Task removed; stopping playback and removing the media session")
+        runCatching { tearDownSessionForTaskRemoval() }.onFailure { e ->
+            Timber.tag(TAG).e(e, "Failed to tear down the session on task removal")
+            runCatching { pauseAllPlayersAndStopSelf() }.onFailure { stopSelf() }
+        }
+    }
+
+    /**
+     * Releases the session, then everything the notification and the foreground service depend on.
+     *
+     * Releasing the [MediaLibrarySession] is what takes the media card out of the system media
+     * controls: Media3 drops the notification as soon as a session leaves the service. The
+     * notification id is cancelled as well because the fallback foreground notification (and any
+     * notification still posted by the system) shares [NOTIFICATION_ID].
+     */
+    private fun tearDownSessionForTaskRemoval() {
+        val plan = TaskRemovalPolicy.plan(isCasting = castConnectionHandler?.isCasting?.value == true)
+
+        // Cast renders the audio on another device: end that session first with the same handler
+        // the Cast button uses, otherwise the TV or speaker would keep playing after the local
+        // session is gone.
+        if (plan.disconnectCast) {
+            runCatching { castConnectionHandler?.disconnect() }
+                .onFailure { e -> Timber.tag(TAG).w(e, "Failed to disconnect Cast on task removal") }
+        }
+
+        // Stop the audio before the session goes away, so no player callback can re-post the
+        // notification in between. Also persists the queue through the existing listener paths.
+        if (plan.stopPlayback) {
+            runCatching { player.stop() }
+        }
+        updatePlaybackWakeLock(playing = false)
+        abandonAudioFocus()
+
+        // The notification controller is an internal MediaController bound to this service; it
+        // must be released or the service cannot be stopped.
+        controllerFuture?.let { MediaController.releaseFuture(it) }
+        controllerFuture = null
+
+        runCatching { mediaSession?.release() }
+        mediaSession = null
+        latestMediaNotification = null
+
+        if (plan.removeNotification) {
+            ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
+            runCatching {
+                NotificationManagerCompat.from(this).cancel(NOTIFICATION_ID)
+            }.onFailure { e -> Timber.tag(TAG).w(e, "Failed to cancel the media notification") }
+        }
+
+        // onDestroy() flips isRunning once the system actually retires the service.
+        stopSelf()
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo) = mediaSession

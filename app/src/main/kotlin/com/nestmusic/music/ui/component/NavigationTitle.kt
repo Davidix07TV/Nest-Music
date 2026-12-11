@@ -6,10 +6,8 @@
 package com.nestmusic.music.ui.component
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -31,13 +29,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.nestmusic.music.R
+import androidx.compose.ui.unit.sp
+import com.nestmusic.music.ui.theme.NestSpacing
 import com.nestmusic.music.ui.theme.useNestUi
 
 @Composable
@@ -52,41 +51,47 @@ fun NavigationTitle(
     val nestUi = useNestUi()
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(if (nestUi) 10.dp else 12.dp),
         modifier = modifier
             .fillMaxWidth()
             .windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Horizontal))
             .clickable(enabled = onClick != null) {
                 onClick?.invoke()
             }
-            .padding(horizontal = 12.dp, vertical = 12.dp)
+            .padding(
+                start = if (nestUi) NestSpacing.gutter else 12.dp,
+                end = if (nestUi) NestSpacing.gutter - 4.dp else 12.dp,
+                top = if (nestUi) 20.dp else 12.dp,
+                bottom = if (nestUi) NestSpacing.titleToContent else 12.dp,
+            )
     ) {
         thumbnail?.invoke()
 
-        if (nestUi && thumbnail == null) {
-            Box(
-                modifier = Modifier
-                    .size(width = 3.dp, height = 18.dp)
-                    .clip(RoundedCornerShape(2.dp))
-                    .background(MaterialTheme.colorScheme.primary),
-            )
-        }
-
         Column(
-            verticalArrangement = Arrangement.Center,
+            verticalArrangement = Arrangement.spacedBy(if (nestUi) 2.dp else 0.dp),
             modifier = Modifier.weight(1f)
         ) {
             label?.let { label ->
                 Text(
-                    text = label,
-                    style = MaterialTheme.typography.labelLarge,
+                    text = if (nestUi) label.uppercase() else label,
+                    style = if (nestUi) {
+                        MaterialTheme.typography.labelSmall.copy(letterSpacing = 1.1.sp)
+                    } else {
+                        MaterialTheme.typography.labelLarge
+                    },
+                    color = if (nestUi) {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    } else {
+                        MaterialTheme.colorScheme.onSurface
+                    },
                     overflow = TextOverflow.Ellipsis,
+                    maxLines = 1,
                 )
             }
 
             Text(
                 text = title,
-                style = if (nestUi) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.titleLarge,
+                style = if (nestUi) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleLarge,
                 fontWeight = if (nestUi) FontWeight.SemiBold else FontWeight.Bold,
                 color = if (nestUi) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.primary,
                 overflow = TextOverflow.Ellipsis,
@@ -117,7 +122,12 @@ fun NavigationTitle(
             Icon(
                 painter = painterResource(R.drawable.arrow_forward),
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary
+                tint = if (nestUi) {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                } else {
+                    MaterialTheme.colorScheme.primary
+                },
+                modifier = Modifier.size(18.dp),
             )
         }
     }

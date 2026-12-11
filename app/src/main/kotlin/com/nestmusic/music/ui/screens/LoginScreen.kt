@@ -39,7 +39,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -70,6 +69,7 @@ import com.nestmusic.innertube.YouTube
 import com.nestmusic.innertube.utils.parseCookieString
 import com.nestmusic.music.LocalPlayerAwareWindowInsets
 import com.nestmusic.music.R
+import com.nestmusic.music.ui.theme.NestCorners
 import com.nestmusic.music.constants.AccountChannelHandleKey
 import com.nestmusic.music.constants.AccountEmailKey
 import com.nestmusic.music.constants.AccountNameKey
@@ -532,7 +532,7 @@ private fun LoginHeader(
 @Composable
 private fun VerifyingOverlay(modifier: Modifier = Modifier) {
     Surface(
-        shape = RoundedCornerShape(18.dp),
+        shape = NestCorners.cardShape(),
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
         modifier = modifier,
     ) {
@@ -557,7 +557,7 @@ private fun BoxScope.LoginErrorCard(
     onDismiss: () -> Unit,
 ) {
     Surface(
-        shape = RoundedCornerShape(22.dp),
+        shape = NestCorners.cardShape(),
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
         modifier =
             Modifier

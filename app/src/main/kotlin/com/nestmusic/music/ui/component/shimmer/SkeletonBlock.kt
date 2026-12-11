@@ -16,8 +16,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
 
-/** Square silhouette, the default of every Nest Music surface. */
-val SquareShape = RoundedCornerShape(0.dp)
+/**
+ * Neutral block silhouette used by generic placeholders. Kept under its old name for the call
+ * sites, but never square: Nest has no square corners, skeletons included.
+ */
+val SquareShape = RoundedCornerShape(6.dp)
 
 /** Silhouette of a cover: a soft tile in the logo look, square in the classic one. */
 val CoverShape: CornerBasedShape = RoundedCornerShape(8.dp)

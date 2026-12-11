@@ -69,6 +69,7 @@ import com.nestmusic.music.constants.SearchSourceKey
 import com.nestmusic.music.db.entities.SearchHistory
 import com.nestmusic.music.playback.queues.YouTubeQueue
 import com.nestmusic.music.ui.component.HideOnScrollFAB
+import com.nestmusic.music.ui.theme.NestCorners
 import com.nestmusic.music.ui.theme.useNestUi
 import com.nestmusic.music.utils.SearchRoutes
 import com.nestmusic.music.utils.rememberEnumPreference
@@ -186,8 +187,22 @@ fun SearchScreen(
         topBar = {
             TopAppBar(
                 title = {
+                    // The field is a real surface inside the app bar, not bare text: it needs to
+                    // read as an input you can tap from across the room, and it has to stay
+                    // visually distinct from the results list below.
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(end = if (nestUi) 4.dp else 0.dp)
+                            .clip(if (nestUi) NestCorners.rowShape() else RoundedCornerShape(12.dp))
+                            .background(
+                                if (nestUi) {
+                                    MaterialTheme.colorScheme.surfaceContainerHigh
+                                } else {
+                                    Color.Transparent
+                                },
+                            )
+                            .padding(start = if (nestUi) 14.dp else 0.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         BasicTextField(
@@ -216,7 +231,7 @@ fun SearchScreen(
                                             ),
                                         style =
                                             TextStyle(
-                                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                                                 fontSize = 16.sp,
                                             ),
                                     )
@@ -233,13 +248,13 @@ fun SearchScreen(
                                 ),
                         )
 
-                        Row {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
                             if (query.text.isNotEmpty()) {
                                 IconButton(onClick = { query = TextFieldValue("") }) {
                                     Icon(
                                         painter = painterResource(R.drawable.close),
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.onSurface,
+                                        contentDescription = stringResource(R.string.clear),
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
                                 }
                             }
@@ -261,8 +276,14 @@ fun SearchScreen(
                                                 SearchSource.ONLINE -> R.drawable.language
                                             },
                                         ),
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSurface,
+                                    contentDescription = stringResource(
+                                        if (searchSource == SearchSource.ONLINE) {
+                                            R.string.search_library
+                                        } else {
+                                            R.string.search_yt_music
+                                        },
+                                    ),
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
                         }
@@ -281,7 +302,7 @@ fun SearchScreen(
                     TopAppBarDefaults.topAppBarColors(
                         containerColor = when {
                             pureBlack -> Color.Black
-                            nestUi -> MaterialTheme.colorScheme.surface
+                            nestUi -> MaterialTheme.colorScheme.background
                             else -> MaterialTheme.colorScheme.surfaceContainer
                         },
                     ),

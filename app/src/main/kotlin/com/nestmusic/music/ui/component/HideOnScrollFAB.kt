@@ -34,13 +34,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.nestmusic.music.LocalPlayerAwareWindowInsets
 import com.nestmusic.music.R
-import com.nestmusic.music.ui.theme.NestSunsetBrush
 import com.nestmusic.music.ui.theme.useNestUi
 import com.nestmusic.music.ui.utils.isScrollingUp
 
@@ -222,7 +220,8 @@ fun BoxScope.HideOnScrollFAB(
 }
 
 /**
- * Nest brand FAB: sunset gradient square with a soft shadow.
+ * Nest FAB: one solid accent square with a soft shadow. The gradient was the last piece of the
+ * old identity — a flat fill keeps the button readable at a glance and lets the icon stay crisp.
  */
 @Composable
 private fun GradientFab(
@@ -235,13 +234,13 @@ private fun GradientFab(
             .size(56.dp)
             .shadow(6.dp, RoundedCornerShape(20.dp))
             .clip(RoundedCornerShape(20.dp))
-            .background(NestSunsetBrush)
+            .background(MaterialTheme.colorScheme.primary)
             .clickable(onClick = onClick),
     ) {
         Icon(
             painter = painterResource(icon),
             contentDescription = null,
-            tint = Color.White,
+            tint = MaterialTheme.colorScheme.onPrimary,
             modifier = Modifier.size(28.dp),
         )
     }

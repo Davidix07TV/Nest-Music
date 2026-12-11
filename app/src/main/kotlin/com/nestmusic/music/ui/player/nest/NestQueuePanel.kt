@@ -33,12 +33,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -157,7 +159,10 @@ internal fun NestQueuePanel(
         ) {
             Column {
                 Text(
-                    text = "Playing Next",
+                    // Original Apple Music type (18 sp bold title), but the label and the count stay
+                    // localised: wording is not a visual variant, and "%d tracks" was English-only
+                    // and wrong for a queue of one.
+                    text = stringResource(R.string.playing_next),
                     style = MaterialTheme.typography.titleMedium.copy(
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
@@ -167,7 +172,7 @@ internal fun NestQueuePanel(
                 )
                 if (upcomingWindows.isNotEmpty()) {
                     Text(
-                        text = "${upcomingWindows.size} tracks",
+                        text = pluralStringResource(R.plurals.n_song, upcomingWindows.size, upcomingWindows.size),
                         style = MaterialTheme.typography.labelMedium,
                         color = ink.copy(alpha = 0.56f),
                     )
@@ -311,12 +316,12 @@ private fun QueueModePill(
     label: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    icon: @Composable (androidx.compose.ui.graphics.Color) -> Unit,
+    icon: @Composable (Color) -> Unit,
 ) {
     val ink = LocalPlayerInk.current.value
     val haptics = LocalHapticFeedback.current
     val bg = if (active) ink.copy(alpha = 0.90f) else ink.copy(alpha = 0.14f)
-    val contentTint = if (active) androidx.compose.ui.graphics.Color(0xFF141418) else ink.copy(alpha = 0.88f)
+    val contentTint = if (active) Color(0xFF141418) else ink.copy(alpha = 0.88f)
     Row(
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,

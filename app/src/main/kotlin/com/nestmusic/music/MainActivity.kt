@@ -165,7 +165,6 @@ import com.nestmusic.music.constants.SelectedThemeColorKey
 import com.nestmusic.music.constants.SimpMusicMigrationDoneKey
 import com.nestmusic.music.constants.SlimNavBarHeight
 import com.nestmusic.music.constants.SlimNavBarKey
-import com.nestmusic.music.constants.StopMusicOnTaskClearKey
 import com.nestmusic.music.constants.UpdateNotificationsEnabledKey
 import com.nestmusic.music.constants.UseNewMiniPlayerDesignKey
 import com.nestmusic.music.db.MusicDatabase
@@ -365,23 +364,17 @@ class MainActivity : ComponentActivity() {
             listenTogetherManager.disconnect()
         }
         super.onDestroy()
-        // Use effective playing state so Cast (local player paused, remote playing) is included.
-        val stopServiceOnClear =
-            dataStore.get(StopMusicOnTaskClearKey, false) &&
-                playerConnection?.isEffectivelyPlaying?.value == true &&
-                isFinishing
 
         // Full cleanup - only on actual destroy
         playerConnection?.dispose()
         playerConnection = null
         playerConnectionSnapshot = null
 
-        // Unbind before stopService: a started+bound service does not stop until all clients unbind.
+        // Unbind so the service is free to stop. Whether the session ends is decided by
+        // MusicService.onTaskRemoved, which only fires when the task is swiped away: backgrounding
+        // the app (Home, Recents, another app) must keep the music playing, and a foreground
+        // service survives the activity being destroyed.
         safeUnbindService("onDestroy()")
-
-        if (stopServiceOnClear) {
-            stopService(Intent(this, MusicService::class.java))
-        }
     }
 
     override fun onNewIntent(intent: Intent) {
