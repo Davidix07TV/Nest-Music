@@ -52,7 +52,7 @@ class MenuState(
     isVisible: Boolean = false,
     content: @Composable ColumnScope.() -> Unit = {},
 ) {
-    private var visible by mutableStateOf(isVisible)
+    private var hostVisible by mutableStateOf(isVisible)
     private var sheetContent by mutableStateOf(content)
     private var owner: MenuState? = null
     private var launchAppearance: PlayerAppearance? = null
@@ -61,8 +61,8 @@ class MenuState(
         private set
 
     var isVisible: Boolean
-        get() = owner?.isVisible ?: visible
-        set(value) { owner?.let { it.isVisible = value } ?: run { visible = value } }
+        get() = owner?.isVisible ?: hostVisible
+        set(value) { owner?.let { it.isVisible = value } ?: run { hostVisible = value } }
 
     var content: @Composable ColumnScope.() -> Unit
         get() = owner?.content ?: sheetContent
