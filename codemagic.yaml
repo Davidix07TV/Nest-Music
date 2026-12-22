@@ -39,6 +39,10 @@ workflows:
         - pattern: arena/*
           include: true
           source: true
+        # Build pull requests into master from any source branch.
+        - pattern: master
+          include: true
+          source: false
       cancel_previous_builds: true
 
     scripts:

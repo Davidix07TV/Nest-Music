@@ -22,6 +22,19 @@
 		1A000000000000000000020C /* PlayerViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A000000000000000000010C /* PlayerViews.swift */; };
 		1A000000000000000000020D /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A000000000000000000010D /* Components.swift */; };
 		1A000000000000000000020E /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 1A000000000000000000010F /* Assets.xcassets */; };
+		1A000000000000000000020F /* AppSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000113 /* AppSettings.swift */; };
+		1A0000000000000000000210 /* LibraryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000114 /* LibraryStore.swift */; };
+		1A0000000000000000000211 /* DownloadStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000115 /* DownloadStore.swift */; };
+		1A0000000000000000000212 /* ListenTogetherClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000116 /* ListenTogetherClient.swift */; };
+		1A0000000000000000000213 /* ListeningStats.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000117 /* ListeningStats.swift */; };
+		1A0000000000000000000214 /* LyricsService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000118 /* LyricsService.swift */; };
+		1A0000000000000000000215 /* DetailViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000119 /* DetailViews.swift */; };
+		1A0000000000000000000216 /* HistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A000000000000000000011A /* HistoryView.swift */; };
+		1A0000000000000000000217 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A000000000000000000011B /* SettingsView.swift */; };
+		1A0000000000000000000218 /* WrappedView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A000000000000000000011C /* WrappedView.swift */; };
+		1A0000000000000000000219 /* LyricsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A000000000000000000011D /* LyricsView.swift */; };
+		1A000000000000000000021A /* DownloadsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A000000000000000000011E /* DownloadsView.swift */; };
+		1A000000000000000000021B /* outfit_wght.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 1A000000000000000000011F /* outfit_wght.ttf */; };
 		1A0000000000000000000300 /* NestMusicTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000110 /* NestMusicTests.swift */; };
 /* End PBXBuildFile section */
 
@@ -55,6 +68,19 @@
 		1A0000000000000000000110 /* NestMusicTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NestMusicTests.swift; sourceTree = "<group>"; };
 		1A0000000000000000000111 /* NestMusic.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = NestMusic.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		1A0000000000000000000112 /* NestMusicTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = NestMusicTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		1A0000000000000000000113 /* AppSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSettings.swift; sourceTree = "<group>"; };
+		1A0000000000000000000114 /* LibraryStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryStore.swift; sourceTree = "<group>"; };
+		1A0000000000000000000115 /* DownloadStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DownloadStore.swift; sourceTree = "<group>"; };
+		1A0000000000000000000116 /* ListenTogetherClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListenTogetherClient.swift; sourceTree = "<group>"; };
+		1A0000000000000000000117 /* ListeningStats.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListeningStats.swift; sourceTree = "<group>"; };
+		1A0000000000000000000118 /* LyricsService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LyricsService.swift; sourceTree = "<group>"; };
+		1A0000000000000000000119 /* DetailViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DetailViews.swift; sourceTree = "<group>"; };
+		1A000000000000000000011A /* HistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryView.swift; sourceTree = "<group>"; };
+		1A000000000000000000011B /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		1A000000000000000000011C /* WrappedView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WrappedView.swift; sourceTree = "<group>"; };
+		1A000000000000000000011D /* LyricsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LyricsView.swift; sourceTree = "<group>"; };
+		1A000000000000000000011E /* DownloadsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DownloadsView.swift; sourceTree = "<group>"; };
+		1A000000000000000000011F /* outfit_wght.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = outfit_wght.ttf; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -120,6 +146,11 @@
 				1A0000000000000000000102 /* Models.swift */,
 				1A0000000000000000000103 /* Theme.swift */,
 				1A0000000000000000000104 /* PlaybackEngine.swift */,
+				1A0000000000000000000113 /* AppSettings.swift */,
+				1A0000000000000000000114 /* LibraryStore.swift */,
+				1A0000000000000000000115 /* DownloadStore.swift */,
+				1A0000000000000000000116 /* ListenTogetherClient.swift */,
+				1A0000000000000000000117 /* ListeningStats.swift */,
 			);
 			path = Core;
 			sourceTree = "<group>";
@@ -129,6 +160,7 @@
 			children = (
 				1A0000000000000000000105 /* InnerTubeClient.swift */,
 				1A0000000000000000000106 /* InnerTubeModels.swift */,
+				1A0000000000000000000118 /* LyricsService.swift */,
 			);
 			path = Networking;
 			sourceTree = "<group>";
@@ -143,6 +175,10 @@
 				1A0000000000000000000048 /* Library */,
 				1A0000000000000000000049 /* Player */,
 				1A000000000000000000004A /* Components */,
+				1A000000000000000000004D /* Detail */,
+				1A000000000000000000004E /* History */,
+				1A000000000000000000004F /* Settings */,
+				1A0000000000000000000050 /* Wrapped */,
 			);
 			path = Features;
 			sourceTree = "<group>";
@@ -175,6 +211,7 @@
 			isa = PBXGroup;
 			children = (
 				1A000000000000000000010B /* LibraryView.swift */,
+				1A000000000000000000011E /* DownloadsView.swift */,
 			);
 			path = Library;
 			sourceTree = "<group>";
@@ -183,6 +220,7 @@
 			isa = PBXGroup;
 			children = (
 				1A000000000000000000010C /* PlayerViews.swift */,
+				1A000000000000000000011D /* LyricsView.swift */,
 			);
 			path = Player;
 			sourceTree = "<group>";
@@ -200,6 +238,7 @@
 			children = (
 				1A000000000000000000010E /* Info.plist */,
 				1A000000000000000000010F /* Assets.xcassets */,
+				1A000000000000000000011F /* outfit_wght.ttf */,
 			);
 			path = Resources;
 			sourceTree = "<group>";
@@ -210,6 +249,38 @@
 				1A0000000000000000000110 /* NestMusicTests.swift */,
 			);
 			path = NestMusicTests;
+			sourceTree = "<group>";
+		};
+		1A000000000000000000004D /* Detail */ = {
+			isa = PBXGroup;
+			children = (
+				1A0000000000000000000119 /* DetailViews.swift */,
+			);
+			path = Detail;
+			sourceTree = "<group>";
+		};
+		1A000000000000000000004E /* History */ = {
+			isa = PBXGroup;
+			children = (
+				1A000000000000000000011A /* HistoryView.swift */,
+			);
+			path = History;
+			sourceTree = "<group>";
+		};
+		1A000000000000000000004F /* Settings */ = {
+			isa = PBXGroup;
+			children = (
+				1A000000000000000000011B /* SettingsView.swift */,
+			);
+			path = Settings;
+			sourceTree = "<group>";
+		};
+		1A0000000000000000000050 /* Wrapped */ = {
+			isa = PBXGroup;
+			children = (
+				1A000000000000000000011C /* WrappedView.swift */,
+			);
+			path = Wrapped;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -294,6 +365,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				1A000000000000000000020E /* Assets.xcassets in Resources */,
+				1A000000000000000000021B /* outfit_wght.ttf in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -325,6 +397,18 @@
 				1A000000000000000000020B /* LibraryView.swift in Sources */,
 				1A000000000000000000020C /* PlayerViews.swift in Sources */,
 				1A000000000000000000020D /* Components.swift in Sources */,
+				1A000000000000000000020F /* AppSettings.swift in Sources */,
+				1A0000000000000000000210 /* LibraryStore.swift in Sources */,
+				1A0000000000000000000211 /* DownloadStore.swift in Sources */,
+				1A0000000000000000000212 /* ListenTogetherClient.swift in Sources */,
+				1A0000000000000000000213 /* ListeningStats.swift in Sources */,
+				1A0000000000000000000214 /* LyricsService.swift in Sources */,
+				1A0000000000000000000215 /* DetailViews.swift in Sources */,
+				1A0000000000000000000216 /* HistoryView.swift in Sources */,
+				1A0000000000000000000217 /* SettingsView.swift in Sources */,
+				1A0000000000000000000218 /* WrappedView.swift in Sources */,
+				1A0000000000000000000219 /* LyricsView.swift in Sources */,
+				1A000000000000000000021A /* DownloadsView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
