@@ -81,6 +81,7 @@ import com.nestmusic.music.ui.component.HideOnScrollFAB
 import com.nestmusic.music.ui.component.IconButton
 import com.nestmusic.music.ui.component.LocalAlbumsGrid
 import com.nestmusic.music.ui.component.LocalArtistsGrid
+import com.nestmusic.music.ui.component.ListeningInsightsCard
 import com.nestmusic.music.ui.component.LocalMenuState
 import com.nestmusic.music.ui.component.LocalSongsGrid
 import com.nestmusic.music.ui.component.NavigationTitle
@@ -164,6 +165,8 @@ fun StatsScreen(
     val mostPlayedAlbums by viewModel.filteredAlbums.collectAsStateWithLifecycle()
     val allArtists by viewModel.mostPlayedArtists.collectAsStateWithLifecycle()
     val firstEvent by viewModel.firstEvent.collectAsStateWithLifecycle()
+    val listeningInsights by viewModel.listeningInsights.collectAsStateWithLifecycle()
+    val dailyGoalMinutes by viewModel.dailyGoalMinutes.collectAsStateWithLifecycle()
     val weeklyMostPlaylist by viewModel.weeklyMostPlaylist.collectAsStateWithLifecycle()
     val monthlyMostPlaylist by viewModel.monthlyMostPlaylist.collectAsStateWithLifecycle()
     val recapPlaylists by viewModel.recapPlaylists.collectAsStateWithLifecycle()
@@ -389,6 +392,21 @@ fun StatsScreen(
                     currentValue = indexChips,
                     onValueUpdate = { viewModel.indexChips.value = it },
                 )
+            }
+
+            if (!isSearching && sArtists.isEmpty()) {
+                item(key = "listening_insights") {
+                    ListeningInsightsCard(
+                        insights = listeningInsights,
+                        dailyGoalMinutes = dailyGoalMinutes,
+                        onDailyGoalChange = viewModel::setDailyGoalMinutes,
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 8.dp)
+                                .animateItem(),
+                    )
+                }
             }
 
             if (visibleStatsPlaylists.isNotEmpty() && !isSearching && sArtists.isEmpty()) {

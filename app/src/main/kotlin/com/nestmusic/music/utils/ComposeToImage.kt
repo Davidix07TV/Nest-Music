@@ -41,6 +41,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileOutputStream
+import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -379,6 +380,323 @@ object ComposeToImage {
 
             return@withContext bitmap
         }
+
+    suspend fun createSongShareImage(
+        context: Context,
+        coverArtUrl: String?,
+        songTitle: String,
+        artistName: String,
+        albumName: String? = null,
+        durationSeconds: Int? = null,
+    ): Bitmap =
+        withContext(Dispatchers.Default) {
+            val imageWidth = 1080
+            val imageHeight = 1350
+            val scale = imageWidth / 360f
+
+            val bitmap = createBitmap(imageWidth, imageHeight)
+            val canvas = Canvas(bitmap)
+            val backgroundRect = RectF(0f, 0f, imageWidth.toFloat(), imageHeight.toFloat())
+            val cornerRadius = 20f * scale
+            val exportPath =
+                Path().apply {
+                    addRoundRect(backgroundRect, cornerRadius, cornerRadius, Path.Direction.CW)
+                }
+            canvas.clipPath(exportPath)
+
+            var coverArtBitmap: Bitmap? = null
+            if (!coverArtUrl.isNullOrBlank()) {
+                try {
+                    val imageLoader = ImageLoader(context)
+                    val request =
+                        ImageRequest
+                            .Builder(context)
+                            .data(coverArtUrl)
+                            .size(1024)
+                            .allowHardware(false)
+                            .build()
+                    val result = imageLoader.execute(request)
+                    coverArtBitmap = result.image?.toBitmap()
+                } catch (_: Exception) {
+                }
+            }
+            val cover = coverArtBitmap
+
+            val backdropPaint = Paint().apply { isAntiAlias = true }
+            if (cover != null) {
+                try {
+                    val smallWidth = (imageWidth / 8f).roundToInt().coerceAtLeast(1)
+                    val smallHeight = (imageHeight / 8f).roundToInt().coerceAtLeast(1)
+                    val small = Bitmap.createScaledBitmap(cover, smallWidth, smallHeight, true)
+                    val blurred = fastBlur(small, 1f, 14)
+                    if (blurred != null) {
+                        canvas.drawBitmap(blurred, null, backgroundRect, null)
+                    } else {
+                        backdropPaint.color = 0xFF000000.toInt()
+                        canvas.drawRect(backgroundRect, backdropPaint)
+                    }
+                } catch (_: Exception) {
+                    backdropPaint.color = 0xFF000000.toInt()
+                    canvas.drawRect(backgroundRect, backdropPaint)
+                }
+                canvas.drawRect(
+                    backgroundRect,
+                    Paint().apply { color = 0x99000000.toInt() },
+                )
+            } else {
+                backdropPaint.shader =
+                    LinearGradient(
+                        0f,
+                        0f,
+                        imageWidth.toFloat(),
+                        imageHeight.toFloat(),
+                        intArrayOf(0xFF3A1220.toInt(), 0xFF0A0A0C.toInt()),
+                        null,
+                        Shader.TileMode.CLAMP,
+                    )
+                canvas.drawRect(backgroundRect, backdropPaint)
+            }
+
+            val scrimPaint =
+                Paint().apply {
+                    shader =
+                        LinearGradient(
+                            0f,
+                            imageHeight * 0.30f,
+                            0f,
+                            imageHeight.toFloat(),
+                            intArrayOf(0x00000000, 0x99000000.toInt(), 0xF20A0A0C.toInt()),
+                            floatArrayOf(0f, 0.55f, 1f),
+                            Shader.TileMode.CLAMP,
+                        )
+                }
+            canvas.drawRect(backgroundRect, scrimPaint)
+
+            val borderPaint =
+                Paint().apply {
+                    color = 0xFFFFFFFF.toInt()
+                    alpha = (255 * 0.10).toInt()
+                    style = Paint.Style.STROKE
+                    strokeWidth = 2f
+                    isAntiAlias = true
+                }
+            canvas.drawRoundRect(backgroundRect, cornerRadius, cornerRadius, borderPaint)
+
+            val coverSize = 620f
+            val coverLeft = (imageWidth - coverSize) / 2f
+            val coverTop = 104f
+            val coverRect = RectF(coverLeft, coverTop, coverLeft + coverSize, coverTop + coverSize)
+            val coverCorner = 36f
+
+            if (cover != null) {
+                val coverPath =
+                    Path().apply {
+                        addRoundRect(coverRect, coverCorner, coverCorner, Path.Direction.CW)
+                    }
+                canvas.withClip(coverPath) {
+                    drawBitmap(cover, null, coverRect, null)
+                }
+            } else {
+                val placeholderPaint =
+                    Paint().apply {
+                        isAntiAlias = true
+                        shader =
+                            LinearGradient(
+                                coverLeft,
+                                coverTop,
+                                coverLeft + coverSize,
+                                coverTop + coverSize,
+                                intArrayOf(0xFFFA2D48.toInt(), 0xFF4A1226.toInt(), 0xFF140609.toInt()),
+                                null,
+                                Shader.TileMode.CLAMP,
+                            )
+                    }
+                canvas.drawRoundRect(coverRect, coverCorner, coverCorner, placeholderPaint)
+                val logoSize = 240f
+                val logoRect =
+                    RectF(
+                        coverLeft + (coverSize - logoSize) / 2f,
+                        coverTop + (coverSize - logoSize) / 2f,
+                        coverLeft + (coverSize + logoSize) / 2f,
+                        coverTop + (coverSize + logoSize) / 2f,
+                    )
+                drawNestLogoMark(canvas, context, logoRect, 0xFFFFFFFF.toInt())
+            }
+
+            val coverBorderPaint =
+                Paint().apply {
+                    color = 0xFFFFFFFF.toInt()
+                    alpha = (255 * 0.18).toInt()
+                    style = Paint.Style.STROKE
+                    strokeWidth = 3f
+                    isAntiAlias = true
+                }
+            canvas.drawRoundRect(coverRect, coverCorner, coverCorner, coverBorderPaint)
+
+            val textPadding = 72f
+            val textWidth = (imageWidth - textPadding * 2).toInt()
+            val mainTextColor = 0xFFFFFFFF.toInt()
+            val secondaryTextColor = 0xE6FFFFFF.toInt()
+            val tertiaryTextColor = 0xB3FFFFFF.toInt()
+            val titleY = coverTop + coverSize + 64f
+
+            val titlePaint =
+                TextPaint().apply {
+                    color = mainTextColor
+                    textSize = 62f
+                    typeface = Typeface.DEFAULT_BOLD
+                    isAntiAlias = true
+                }
+            val titleLayout =
+                StaticLayout.Builder
+                    .obtain(songTitle, 0, songTitle.length, titlePaint, textWidth)
+                    .setAlignment(Layout.Alignment.ALIGN_CENTER)
+                    .setLineSpacing(0f, 1.05f)
+                    .setIncludePad(false)
+                    .setMaxLines(2)
+                    .setEllipsize(android.text.TextUtils.TruncateAt.END)
+                    .build()
+            canvas.withTranslation(textPadding, titleY) {
+                titleLayout.draw(this)
+            }
+
+            val artistPaint =
+                TextPaint().apply {
+                    color = secondaryTextColor
+                    textSize = 44f
+                    typeface = Typeface.DEFAULT
+                    isAntiAlias = true
+                }
+            val artistLayout =
+                StaticLayout.Builder
+                    .obtain(artistName, 0, artistName.length, artistPaint, textWidth)
+                    .setAlignment(Layout.Alignment.ALIGN_CENTER)
+                    .setIncludePad(false)
+                    .setMaxLines(2)
+                    .setEllipsize(android.text.TextUtils.TruncateAt.END)
+                    .build()
+            val artistY = titleY + titleLayout.height + 14f
+            canvas.withTranslation(textPadding, artistY) {
+                artistLayout.draw(this)
+            }
+
+            if (!albumName.isNullOrBlank()) {
+                val albumPaint =
+                    TextPaint().apply {
+                        color = tertiaryTextColor
+                        textSize = 34f
+                        typeface = Typeface.DEFAULT
+                        isAntiAlias = true
+                    }
+                val albumLayout =
+                    StaticLayout.Builder
+                        .obtain(albumName, 0, albumName.length, albumPaint, textWidth)
+                        .setAlignment(Layout.Alignment.ALIGN_CENTER)
+                        .setIncludePad(false)
+                        .setMaxLines(1)
+                        .setEllipsize(android.text.TextUtils.TruncateAt.END)
+                        .build()
+                canvas.withTranslation(textPadding, artistY + artistLayout.height + 10f) {
+                    albumLayout.draw(this)
+                }
+            }
+
+            val footerPadding = 56f
+            val logoBoxSize = 44f
+            val footerY = imageHeight - footerPadding - logoBoxSize
+            val footerTextColor = 0xB3FFFFFF.toInt()
+            val footerBackground = 0xFF0A0A0C.toInt()
+            val logoBoxRect = RectF(footerPadding, footerY, footerPadding + logoBoxSize, footerY + logoBoxSize)
+            canvas.drawOval(
+                logoBoxRect,
+                Paint().apply {
+                    color = footerTextColor
+                    isAntiAlias = true
+                },
+            )
+            val logoInset = 7f
+            drawNestLogoMark(
+                canvas,
+                context,
+                RectF(
+                    footerPadding + logoInset,
+                    footerY + logoInset,
+                    footerPadding + logoBoxSize - logoInset,
+                    footerY + logoBoxSize - logoInset,
+                ),
+                footerBackground,
+            )
+
+            val appName = context.getString(R.string.app_name)
+            val appNamePaint =
+                TextPaint().apply {
+                    color = footerTextColor
+                    textSize = 28f
+                    typeface = Typeface.DEFAULT_BOLD
+                    isAntiAlias = true
+                }
+            val appNameX = footerPadding + logoBoxSize + 14f
+            val appNameY = footerY + logoBoxSize / 2f - (appNamePaint.descent() + appNamePaint.ascent()) / 2f
+            canvas.drawText(appName, appNameX, appNameY, appNamePaint)
+
+            if (durationSeconds != null && durationSeconds > 0) {
+                val durationText = formatShareDuration(durationSeconds)
+                val durationPaint =
+                    TextPaint().apply {
+                        color = secondaryTextColor
+                        textSize = 26f
+                        typeface = Typeface.DEFAULT_BOLD
+                        isAntiAlias = true
+                    }
+                val durationTextWidth = durationPaint.measureText(durationText)
+                val pillHeight = 46f
+                val pillPadding = 20f
+                val pillRight = imageWidth - footerPadding
+                val pillLeft = pillRight - durationTextWidth - pillPadding * 2
+                val pillTop = footerY + (logoBoxSize - pillHeight) / 2f
+                val pillRect = RectF(pillLeft, pillTop, pillRight, pillTop + pillHeight)
+                canvas.drawRoundRect(
+                    pillRect,
+                    pillHeight / 2f,
+                    pillHeight / 2f,
+                    Paint().apply {
+                        color = 0x26FFFFFF
+                        isAntiAlias = true
+                    },
+                )
+                val durationY = pillTop + pillHeight / 2f - (durationPaint.descent() + durationPaint.ascent()) / 2f
+                canvas.drawText(durationText, pillLeft + pillPadding, durationY, durationPaint)
+            }
+
+            return@withContext bitmap
+        }
+
+    private fun drawNestLogoMark(
+        canvas: Canvas,
+        context: Context,
+        rect: RectF,
+        tint: Int,
+    ) {
+        val rawLogo = ContextCompat.getDrawable(context, R.drawable.small_icon)?.toBitmap() ?: return
+        val logoPaint =
+            Paint().apply {
+                isAntiAlias = true
+                colorFilter = PorterDuffColorFilter(tint, PorterDuff.Mode.SRC_IN)
+            }
+        canvas.drawBitmap(rawLogo, null, rect, logoPaint)
+    }
+
+    private fun formatShareDuration(seconds: Int): String {
+        val totalSeconds = seconds.coerceAtLeast(0)
+        val hours = totalSeconds / 3600
+        val minutes = (totalSeconds % 3600) / 60
+        val remainingSeconds = totalSeconds % 60
+        return if (hours > 0) {
+            String.format(Locale.US, "%d:%02d:%02d", hours, minutes, remainingSeconds)
+        } else {
+            String.format(Locale.US, "%d:%02d", minutes, remainingSeconds)
+        }
+    }
 
     // Stack Blur v1.0 from http://www.quasimondo.com/StackBlurForCanvas/StackBlurDemo.html
     // Java Author: Mario Klingemann <mario at quasimondo.com>

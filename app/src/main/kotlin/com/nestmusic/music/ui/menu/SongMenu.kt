@@ -96,6 +96,7 @@ import com.nestmusic.music.ui.component.NewActionGrid
 import com.nestmusic.music.ui.component.SongListItem
 import com.nestmusic.music.ui.component.TextFieldDialog
 import com.nestmusic.music.ui.utils.ShowMediaInfo
+import com.nestmusic.music.utils.ComposeToImage
 import com.nestmusic.music.viewmodels.CachePlaylistViewModel
 import com.nestmusic.music.constants.PlaybackSourceKey
 import com.nestmusic.music.constants.PlaybackSource
@@ -569,9 +570,65 @@ fun SongMenu(
                                 context.startActivity(Intent.createChooser(intent, null))
                             },
                         ),
+                        NewAction(
+                            icon = {
+                                Icon(
+                                    painter = painterResource(R.drawable.insert_photo),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(28.dp),
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            },
+                            text = stringResource(R.string.share_as_image),
+                            onClick = {
+                                coroutineScope.launch {
+                                    Toast.makeText(context, R.string.generating_image, Toast.LENGTH_SHORT).show()
+                                    try {
+                                        val artistText =
+                                            orderedArtists
+                                                .joinToString(", ") { it.name }
+                                                .ifBlank { song.artists.joinToString(", ") { it.name } }
+                                        val image =
+                                            ComposeToImage.createSongShareImage(
+                                                context = context,
+                                                coverArtUrl = song.song.thumbnailUrl,
+                                                songTitle = song.song.title,
+                                                artistName = artistText,
+                                                albumName = song.song.albumName,
+                                                durationSeconds = song.song.duration.takeIf { it > 0 },
+                                            )
+                                        val uri =
+                                            withContext(Dispatchers.IO) {
+                                                ComposeToImage.saveBitmapAsFile(
+                                                    context = context,
+                                                    bitmap = image,
+                                                    fileName = "song_${song.id}_${System.currentTimeMillis()}",
+                                                )
+                                            }
+                                        onDismiss()
+                                        val shareIntent =
+                                            Intent(Intent.ACTION_SEND).apply {
+                                                type = "image/png"
+                                                putExtra(Intent.EXTRA_STREAM, uri)
+                                                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                            }
+                                        context.startActivity(
+                                            Intent.createChooser(shareIntent, context.getString(R.string.share)),
+                                        )
+                                    } catch (e: Exception) {
+                                        Toast
+                                            .makeText(
+                                                context,
+                                                context.getString(R.string.failed_to_create_image, e.message ?: ""),
+                                                Toast.LENGTH_SHORT,
+                                            ).show()
+                                    }
+                                }
+                            },
+                        ),
                     ),
                 modifier = Modifier.padding(horizontal = 4.dp, vertical = 16.dp),
-                columns = if (isGuest) 2 else 3,
+                columns = if (isGuest) 2 else 4,
             )
         }
         item {

@@ -12,6 +12,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nestmusic.innertube.YouTube
 import com.nestmusic.innertube.models.Artist
+import com.nestmusic.music.constants.DailyListeningGoalMinutesKey
 import com.nestmusic.music.constants.HideVideoSongsKey
 import com.nestmusic.music.constants.LastMonthlyMostPlaylistSyncKey
 import com.nestmusic.music.constants.LastWeeklyMostPlaylistSyncKey
@@ -21,6 +22,11 @@ import com.nestmusic.music.constants.statToPeriod
 import com.nestmusic.music.db.MusicDatabase
 import com.nestmusic.music.db.entities.PlaylistEntity
 import com.nestmusic.music.ui.screens.OptionStats
+import com.nestmusic.music.utils.DEFAULT_DAILY_LISTENING_GOAL_MINUTES
+import com.nestmusic.music.utils.ListeningInsights
+import com.nestmusic.music.utils.ListeningInsightsCalculator
+import com.nestmusic.music.utils.ListeningPlay
+import com.nestmusic.music.utils.clampDailyListeningGoal
 import com.nestmusic.music.utils.dataStore
 import com.nestmusic.music.utils.safeDataStoreEdit
 import com.nestmusic.music.utils.reportException
@@ -36,6 +42,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -153,6 +160,30 @@ constructor(
             .firstEvent()
             .stateIn(viewModelScope, SharingStarted.Lazily, null)
 
+    val listeningInsights =
+        database
+            .events()
+            .map { events ->
+                ListeningInsightsCalculator.calculate(
+                    events.map { event ->
+                        ListeningPlay(
+                            songId = event.song.id,
+                            title = event.song.song.title,
+                            artist = event.song.artists.joinToString(", ") { it.name },
+                            timestamp = event.event.timestamp,
+                            playTimeMs = event.event.playTime,
+                        )
+                    },
+                )
+            }.flowOn(Dispatchers.Default)
+            .stateIn(viewModelScope, SharingStarted.Lazily, ListeningInsights())
+
+    val dailyGoalMinutes =
+        context.dataStore.data
+            .map { it[DailyListeningGoalMinutesKey] ?: DEFAULT_DAILY_LISTENING_GOAL_MINUTES }
+            .distinctUntilChanged()
+            .stateIn(viewModelScope, SharingStarted.Lazily, DEFAULT_DAILY_LISTENING_GOAL_MINUTES)
+
     val selectedArtists = mutableStateListOf<Artist>() // Current artist selection
 
     val filteredSongs = combine(
@@ -204,6 +235,15 @@ constructor(
                 onDone?.invoke()
             } catch (t: Throwable) {
                 reportException(t)
+            }
+        }
+    }
+
+    fun setDailyGoalMinutes(minutes: Int) {
+        val clamped = clampDailyListeningGoal(minutes)
+        viewModelScope.launch {
+            context.safeDataStoreEdit { settings ->
+                settings[DailyListeningGoalMinutesKey] = clamped
             }
         }
     }
