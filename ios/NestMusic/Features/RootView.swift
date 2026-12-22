@@ -2,67 +2,118 @@
 //  RootView.swift
 //  Nest Music
 //
-//  Tab-based root layout mirroring the Android app's four main screens
-//  (Home, Search, Listen Together, Library) with a docked mini player.
+//  Four-tab root (Home, Search, Listen Together, Library) with a floating mini
+//  player on every tab and a full-screen Now Playing cover.
 //
 
 import SwiftUI
 
 enum MainTab: String, CaseIterable {
-    case home = "Home"
-    case search = "Search"
-    case together = "Listen Together"
-    case library = "Library"
+    case home
+    case search
+    case together
+    case library
+
+    var title: String {
+        switch self {
+        case .home: return "Home"
+        case .search: return "Search"
+        case .together: return "Together"
+        case .library: return "Library"
+        }
+    }
 
     var icon: String {
         switch self {
-        case .home: return "house"
+        case .home: return "house.fill"
         case .search: return "magnifyingglass"
-        case .together: return "person.2"
-        case .library: return "books.vertical"
+        case .together: return "person.2.fill"
+        case .library: return "books.vertical.fill"
         }
     }
 }
 
 struct RootView: View {
-    @StateObject private var engine = PlaybackEngine.shared
+    @EnvironmentObject private var engine: PlaybackEngine
+    @Environment(\.nestColors) private var colors
     @State private var selectedTab: MainTab = .home
     @State private var showNowPlaying = false
 
-    @Environment(\.nestColors) private var colors
-
     var body: some View {
         TabView(selection: $selectedTab) {
-            HomeView(onSongTap: play)
-                .tabItem { Label(MainTab.home.rawValue, systemImage: MainTab.home.icon) }
-                .tag(MainTab.home)
+            tabStack(
+                HomeView(
+                    onOpenPlayer: { showNowPlaying = true },
+                    onOpenSearch: { selectedTab = .search }
+                )
+            )
+            .tabItem { Label(MainTab.home.title, systemImage: MainTab.home.icon) }
+            .tag(MainTab.home)
 
-            SearchView(onSongTap: play)
-                .tabItem { Label(MainTab.search.rawValue, systemImage: MainTab.search.icon) }
+            tabStack(SearchView())
+                .tabItem { Label(MainTab.search.title, systemImage: MainTab.search.icon) }
                 .tag(MainTab.search)
 
-            ListenTogetherView()
-                .tabItem { Label(MainTab.together.rawValue, systemImage: MainTab.together.icon) }
+            tabStack(ListenTogetherView())
+                .tabItem { Label(MainTab.together.title, systemImage: MainTab.together.icon) }
                 .tag(MainTab.together)
 
-            LibraryView()
-                .tabItem { Label(MainTab.library.rawValue, systemImage: MainTab.library.icon) }
+            tabStack(LibraryView())
+                .tabItem { Label(MainTab.library.title, systemImage: MainTab.library.icon) }
                 .tag(MainTab.library)
         }
         .tint(colors.primary)
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            if engine.currentSong != nil {
-                MiniPlayerView(engine: engine) {
-                    showNowPlaying = true
-                }
-            }
-        }
-        .sheet(isPresented: $showNowPlaying) {
-            NowPlayingView(engine: engine)
+        .fullScreenCover(isPresented: $showNowPlaying) {
+            NowPlayingView()
         }
     }
 
-    private func play(_ song: Song) {
-        Task { await engine.play(song) }
+    private func tabStack<Content: View>(_ content: Content) -> some View {
+        NavigationStack {
+            content.nestRoutes()
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if engine.currentSong != nil {
+                MiniPlayerView(onExpand: { showNowPlaying = true })
+                    .padding(.horizontal, 10)
+                    .padding(.bottom, 6)
+            }
+        }
+    }
+}
+
+extension View {
+    func nestRoutes() -> some View {
+        navigationDestination(for: AppRoute.self) { route in
+            AppRouteView(route: route)
+        }
+    }
+}
+
+struct AppRouteView: View {
+    let route: AppRoute
+
+    @ViewBuilder
+    var body: some View {
+        switch route {
+        case .album(let browseId):
+            AlbumDetailView(browseId: browseId)
+        case .artist(let browseId):
+            ArtistDetailView(browseId: browseId)
+        case .playlist(let browseId, let title, let thumbnail):
+            PlaylistDetailView(browseId: browseId, initialTitle: title, initialThumbnail: thumbnail)
+        case .localPlaylist(let id):
+            LocalPlaylistDetailView(playlistId: id)
+        case .history:
+            HistoryView()
+        case .stats:
+            StatsView()
+        case .wrapped:
+            WrappedView()
+        case .settings:
+            SettingsView()
+        case .downloads:
+            DownloadsView()
+        }
     }
 }

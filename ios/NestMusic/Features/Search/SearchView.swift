@@ -2,148 +2,279 @@
 //  SearchView.swift
 //  Nest Music
 //
-//  Search tab: mixed song / artist / album / playlist results with suggestions.
+//  Search with live suggestions, recent searches and mixed YouTube Music
+//  results (songs, artists, albums, playlists).
 //
 
 import SwiftUI
 
-struct SearchView: View {
-    let onSongTap: (Song) -> Void
+@MainActor
+final class SearchViewModel: ObservableObject {
+    @Published var query = ""
+    @Published var results: [SearchItem] = []
+    @Published var suggestions: [String] = []
+    @Published var isSearching = false
+    @Published var hasSearched = false
+    @Published var errorMessage: String?
 
-    @Environment(\.nestColors) private var colors
-    @State private var query = ""
-    @State private var results: [SearchItem] = []
-    @State private var suggestions: [String] = []
-    @State private var loadState: LoadState = .idle
+    private var suggestionTask: Task<Void, Never>?
+    private var searchTask: Task<Void, Never>?
+    private var programmaticQuery: String?
 
-    // Note: this enum is intentionally named `LoadState` (not `State`) to avoid
-    // shadowing SwiftUI's `State` property wrapper, which would silently turn
-    // the `@State` properties above into plain (immutable) stored properties.
-    private enum LoadState {
-        case idle, loading, loaded, error
+    func queryDidChange(_ newValue: String) {
+        if let programmaticQuery, programmaticQuery == newValue {
+            self.programmaticQuery = nil
+            return
+        }
+        programmaticQuery = nil
+        suggestionTask?.cancel()
+        let trimmed = newValue.trimmed
+
+        if trimmed.isEmpty {
+            suggestions = []
+            if hasSearched {
+                hasSearched = false
+                results = []
+                errorMessage = nil
+                isSearching = false
+                searchTask?.cancel()
+            }
+            return
+        }
+
+        if hasSearched {
+            hasSearched = false
+            results = []
+            errorMessage = nil
+            isSearching = false
+            searchTask?.cancel()
+        }
+
+        suggestionTask = Task { [weak self] in
+            do {
+                try await Task.sleep(nanoseconds: 250_000_000)
+            } catch {
+                return
+            }
+            guard let self, !Task.isCancelled else { return }
+            let values = (try? await InnerTubeClient.shared.searchSuggestions(query: trimmed)) ?? []
+            guard !Task.isCancelled else { return }
+            if self.query.trimmed == trimmed {
+                self.suggestions = values
+            }
+        }
     }
 
-    var body: some View {
-        NavigationStack {
-            VStack(spacing: 0) {
-                if loadState == .idle {
-                    MessageView(icon: "magnifyingglass", title: "Search", message: "Songs, artists, albums and playlists.")
-                } else if loadState == .loading {
-                    LoadingView()
-                } else if loadState == .error {
-                    MessageView(icon: "wifi.exclamationmark", title: "Search failed", message: "Check your connection and try again.")
-                } else {
-                    List {
-                        ForEach(results) { item in
-                            switch item {
-                            case .song(let song):
-                                SongRow(song: song) { onSongTap(song) }
-                            case .artist(let artist):
-                                ArtistRow(artist: artist)
-                            case .album(let album):
-                                AlbumRow(album: album)
-                            case .playlist(let playlist):
-                                PlaylistRow(playlist: playlist)
-                            }
-                        }
-                        .listRowBackground(colors.background)
-                    }
-                    .listStyle(.plain)
+    func submit(_ raw: String) {
+        let q = raw.trimmed
+        guard !q.isEmpty else { return }
+        suggestionTask?.cancel()
+        searchTask?.cancel()
+        suggestions = []
+        hasSearched = true
+        isSearching = true
+        errorMessage = nil
+        results = []
+        if query != q {
+            programmaticQuery = q
+            query = q
+        }
+        LibraryStore.shared.addRecentSearch(q)
+
+        searchTask = Task { [weak self] in
+            do {
+                let items = try await InnerTubeClient.shared.search(query: q)
+                guard !Task.isCancelled, let self else { return }
+                if self.query.trimmed == q {
+                    self.results = items
+                    self.isSearching = false
+                }
+            } catch {
+                guard !Task.isCancelled, let self else { return }
+                if self.query.trimmed == q {
+                    self.errorMessage = error.localizedDescription
+                    self.isSearching = false
                 }
             }
-            .navigationTitle("Search")
-            .toolbarBackground(colors.background, for: .navigationBar)
-            .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Songs, artists, albums…")
-            .onSubmit(of: .search) { Task { await runSearch() } }
-        }
-        .task(id: query) { await updateSuggestions() }
-    }
-
-    private func runSearch() async {
-        let trimmed = query.trimmingCharacters(in: .whitespaces)
-        guard !trimmed.isEmpty else { return }
-        loadState = .loading
-        do {
-            results = try await InnerTubeClient.shared.search(query: trimmed)
-            loadState = .loaded
-        } catch {
-            loadState = .error
-        }
-    }
-
-    private func updateSuggestions() async {
-        let trimmed = query.trimmingCharacters(in: .whitespaces)
-        guard !trimmed.isEmpty else { suggestions = []; return }
-        suggestions = (try? await InnerTubeClient.shared.searchSuggestions(query: trimmed)) ?? []
-    }
-}
-
-// MARK: - Result rows
-
-private struct ArtistRow: View {
-    let artist: Artist
-    @Environment(\.nestColors) private var colors
-
-    var body: some View {
-        HStack(spacing: 12) {
-            ArtworkView(url: artist.thumbnail, cornerRadius: 24)
-                .frame(width: 48, height: 48)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(artist.name)
-                    .font(.body.weight(.medium))
-                    .foregroundColor(colors.onSurface)
-                    .lineLimit(1)
-                Text("Artist")
-                    .font(.subheadline)
-                    .foregroundColor(colors.onSurface.opacity(0.6))
-            }
-            Spacer()
         }
     }
 }
 
-private struct AlbumRow: View {
-    let album: Album
+struct SearchView: View {
+    @EnvironmentObject private var engine: PlaybackEngine
+    @EnvironmentObject private var library: LibraryStore
     @Environment(\.nestColors) private var colors
+    @StateObject private var vm = SearchViewModel()
 
     var body: some View {
-        HStack(spacing: 12) {
-            ArtworkView(url: album.thumbnail, cornerRadius: 8)
-                .frame(width: 48, height: 48)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(album.title)
-                    .font(.body.weight(.medium))
-                    .foregroundColor(colors.onSurface)
-                    .lineLimit(1)
-                Text("Album" + (album.artist.map { " · \($0)" } ?? ""))
-                    .font(.subheadline)
-                    .foregroundColor(colors.onSurface.opacity(0.6))
-                    .lineLimit(1)
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 12) {
+                if vm.query.trimmed.isEmpty {
+                    idleContent
+                } else if !vm.hasSearched {
+                    suggestionContent
+                } else if vm.isSearching {
+                    LoadingView(label: "Searching…")
+                        .padding(.top, 36)
+                } else if let error = vm.errorMessage {
+                    MessageView(
+                        icon: "exclamationmark.triangle",
+                        title: "Search failed",
+                        message: error,
+                        retryTitle: "Try again"
+                    ) {
+                        vm.submit(vm.query)
+                    }
+                    .padding(.top, 20)
+                } else if vm.results.isEmpty {
+                    MessageView(
+                        icon: "magnifyingglass",
+                        title: "No results",
+                        message: "Try a different spelling or a broader query."
+                    )
+                    .padding(.top, 20)
+                } else {
+                    ForEach(vm.results) { item in
+                        resultRow(item)
+                            .padding(.horizontal, NestMetrics.gutter)
+                            .padding(.vertical, 6)
+                    }
+                }
             }
-            Spacer()
+            .padding(.top, 8)
+            .padding(.bottom, 28)
+        }
+        .background(colors.background.ignoresSafeArea())
+        .navigationTitle("Search")
+        .navigationBarTitleDisplayMode(.large)
+        .searchable(
+            text: $vm.query,
+            placement: .navigationBarDrawer(displayMode: .always),
+            prompt: "Songs, albums, artists…"
+        )
+        .onSubmit(of: .search) {
+            vm.submit(vm.query)
+        }
+        .onChange(of: vm.query) { newValue in
+            vm.queryDidChange(newValue)
         }
     }
-}
 
-private struct PlaylistRow: View {
-    let playlist: Playlist
-    @Environment(\.nestColors) private var colors
-
-    var body: some View {
-        HStack(spacing: 12) {
-            ArtworkView(url: playlist.thumbnail, cornerRadius: 8)
-                .frame(width: 48, height: 48)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(playlist.title)
-                    .font(.body.weight(.medium))
-                    .foregroundColor(colors.onSurface)
-                    .lineLimit(1)
-                Text(playlist.subtitle ?? "Playlist")
+    private var idleContent: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            if library.recentSearches.isEmpty {
+                MessageView(
+                    icon: "magnifyingglass",
+                    title: "Find your music",
+                    message: "Search YouTube Music for songs, albums, artists and playlists."
+                )
+                .padding(.top, 28)
+            } else {
+                HStack {
+                    Text("Recent searches")
+                        .font(.headline)
+                        .foregroundColor(colors.onSurface)
+                    Spacer()
+                    Button("Clear") {
+                        library.clearRecentSearches()
+                    }
                     .font(.subheadline)
-                    .foregroundColor(colors.onSurface.opacity(0.6))
-                    .lineLimit(1)
+                    .foregroundColor(colors.primary)
+                }
+                .padding(.horizontal, NestMetrics.gutter)
+
+                VStack(spacing: 0) {
+                    ForEach(library.recentSearches, id: \.self) { term in
+                        Button {
+                            vm.submit(term)
+                        } label: {
+                            HStack(spacing: 12) {
+                                Image(systemName: "clock.arrow.circlepath")
+                                    .foregroundColor(colors.secondary)
+                                Text(term)
+                                    .foregroundColor(colors.onSurface)
+                                    .lineLimit(1)
+                                Spacer()
+                                Image(systemName: "arrow.up.left")
+                                    .font(.caption)
+                                    .foregroundColor(colors.secondary)
+                            }
+                            .padding(.horizontal, NestMetrics.gutter)
+                            .padding(.vertical, 12)
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
             }
-            Spacer()
+        }
+    }
+
+    private var suggestionContent: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if vm.suggestions.isEmpty {
+                Text("Press Return to search for “\(vm.query.trimmed)”.")
+                    .font(.subheadline)
+                    .foregroundColor(colors.secondary)
+                    .padding(.horizontal, NestMetrics.gutter)
+                    .padding(.top, 20)
+            } else {
+                ForEach(vm.suggestions, id: \.self) { suggestion in
+                    Button {
+                        vm.submit(suggestion)
+                    } label: {
+                        HStack(spacing: 12) {
+                            Image(systemName: "magnifyingglass")
+                                .foregroundColor(colors.secondary)
+                            Text(suggestion)
+                                .foregroundColor(colors.onSurface)
+                                .lineLimit(1)
+                            Spacer()
+                            Image(systemName: "arrow.up.left")
+                                .font(.caption)
+                                .foregroundColor(colors.secondary)
+                        }
+                        .padding(.horizontal, NestMetrics.gutter)
+                        .padding(.vertical, 12)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func resultRow(_ item: SearchItem) -> some View {
+        switch item {
+        case .song(let song):
+            Button {
+                engine.play(song)
+            } label: {
+                SongRow(song: song, isActive: engine.currentSong?.videoId == song.videoId)
+            }
+            .buttonStyle(.plain)
+            .songActions(song)
+        case .artist(let artist):
+            NavigationLink(value: AppRoute.artist(artist.browseId)) {
+                CollectionRow(title: artist.name, subtitle: "Artist", thumbnail: artist.thumbnail, isCircle: true)
+            }
+            .buttonStyle(.plain)
+        case .album(let album):
+            NavigationLink(value: AppRoute.album(album.browseId)) {
+                CollectionRow(title: album.title, subtitle: album.artist ?? "Album", thumbnail: album.thumbnail)
+            }
+            .buttonStyle(.plain)
+        case .playlist(let playlist):
+            NavigationLink(value: AppRoute.playlist(browseId: playlist.browseId, title: playlist.title, thumbnail: playlist.thumbnail)) {
+                CollectionRow(
+                    title: playlist.title,
+                    subtitle: playlist.author ?? playlist.subtitle ?? "Playlist",
+                    thumbnail: playlist.thumbnail,
+                    placeholderIcon: "music.note.list"
+                )
+            }
+            .buttonStyle(.plain)
         }
     }
 }

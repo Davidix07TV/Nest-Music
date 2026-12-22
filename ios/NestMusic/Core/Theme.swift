@@ -2,10 +2,11 @@
 //  Theme.swift
 //  Nest Music
 //
-//  Material 3-style color scheme seeded from Nest Music's coral brand color
-//  (#ED5564), with light / dark / pure-black variants to match the Android app.
+//  Nest 26 colour system: true-black dark surfaces, one crimson accent and
+//  narrow neutral steps, matching the Android palette.
 //
 
+import Foundation
 import SwiftUI
 
 extension Color {
@@ -18,65 +19,80 @@ extension Color {
             opacity: 1.0
         )
     }
+
+    init(hexString: String) {
+        let cleaned = hexString.trimmingCharacters(in: CharacterSet.alphanumerics.inverted)
+        var value: UInt64 = 0
+        Scanner(string: cleaned).scanHexInt64(&value)
+        self.init(hex: UInt32(value & 0xFFFFFF))
+    }
 }
 
-/// Nest Music's signature coral seed color (Android: DefaultThemeColor = 0xFFED5564).
-enum NestPalette {
-    static let seed = Color(hex: 0xED5564)
+enum ThemeMode: String, CaseIterable, Identifiable, Codable {
+    case system
+    case light
+    case dark
 
-    // Light scheme (Material 3 tonal palette generated from the coral seed).
-    static let light = NestColors(
-        primary: Color(hex: 0x8F4950),
-        onPrimary: .white,
-        primaryContainer: Color(hex: 0xFFDADC),
-        onPrimaryContainer: Color(hex: 0x3B0710),
-        secondary: Color(hex: 0x775656),
-        onSecondary: .white,
-        background: Color(hex: 0xFFF8F7),
-        onBackground: Color(hex: 0x22191A),
-        surface: Color(hex: 0xFFF8F7),
-        onSurface: Color(hex: 0x22191A),
-        surfaceContainer: Color(hex: 0xF5DEDF),
-        surfaceContainerHigh: Color(hex: 0xEFD9DA),
-        outline: Color(hex: 0x857374),
-        isDark: false
-    )
+    var id: String { rawValue }
 
-    // Dark scheme.
-    static let dark = NestColors(
-        primary: Color(hex: 0xFFB3B8),
-        onPrimary: Color(hex: 0x561D25),
-        primaryContainer: Color(hex: 0x723339),
-        onPrimaryContainer: Color(hex: 0xFFDADC),
-        secondary: Color(hex: 0xE6BDBD),
-        onSecondary: Color(hex: 0x442929),
-        background: Color(hex: 0x1A1112),
-        onBackground: Color(hex: 0xF0DEDF),
-        surface: Color(hex: 0x1A1112),
-        onSurface: Color(hex: 0xF0DEDF),
-        surfaceContainer: Color(hex: 0x251719),
-        surfaceContainerHigh: Color(hex: 0x2A1B1D),
-        outline: Color(hex: 0xA08C8D),
-        isDark: true
-    )
+    var label: String {
+        switch self {
+        case .system: return "System"
+        case .light: return "Light"
+        case .dark: return "Dark"
+        }
+    }
 
-    // Pure-black dark scheme (matches Android's "pure black" option).
-    static let pureBlack = NestColors(
-        primary: Color(hex: 0xFFB3B8),
-        onPrimary: Color(hex: 0x561D25),
-        primaryContainer: Color(hex: 0x723339),
-        onPrimaryContainer: Color(hex: 0xFFDADC),
-        secondary: Color(hex: 0xE6BDBD),
-        onSecondary: Color(hex: 0x442929),
-        background: .black,
-        onBackground: Color(hex: 0xF0DEDF),
-        surface: .black,
-        onSurface: Color(hex: 0xF0DEDF),
-        surfaceContainer: Color(hex: 0x141414),
-        surfaceContainerHigh: Color(hex: 0x1C1C1C),
-        outline: Color(hex: 0x8E8E8E),
-        isDark: true
-    )
+    var colorScheme: ColorScheme? {
+        switch self {
+        case .system: return nil
+        case .light: return .light
+        case .dark: return .dark
+        }
+    }
+}
+
+enum PlayerStyle: String, CaseIterable, Identifiable, Codable {
+    case nest
+    case appleMusic
+
+    var id: String { rawValue }
+
+    var label: String {
+        switch self {
+        case .nest: return "Nest"
+        case .appleMusic: return "Apple Music"
+        }
+    }
+}
+
+enum AccentOption: String, CaseIterable, Identifiable {
+    case nestRed = "FA2D48"
+    case rose = "FF375F"
+    case coral = "ED5564"
+    case orange = "F97316"
+    case amber = "FF9F0A"
+    case green = "30D158"
+    case blue = "0A84FF"
+    case indigo = "5E5CE6"
+    case purple = "BF5AF2"
+
+    var id: String { rawValue }
+    var color: Color { Color(hexString: rawValue) }
+
+    var label: String {
+        switch self {
+        case .nestRed: return "Nest Red"
+        case .rose: return "Rose"
+        case .coral: return "Coral"
+        case .orange: return "Orange"
+        case .amber: return "Amber"
+        case .green: return "Green"
+        case .blue: return "Blue"
+        case .indigo: return "Indigo"
+        case .purple: return "Purple"
+        }
+    }
 }
 
 struct NestColors {
@@ -92,8 +108,86 @@ struct NestColors {
     let onSurface: Color
     let surfaceContainer: Color
     let surfaceContainerHigh: Color
+    let surfaceContainerHighest: Color
     let outline: Color
+    let outlineVariant: Color
+    let tertiary: Color
+    let error: Color
     let isDark: Bool
+}
+
+enum NestPalette {
+    static let seed = Color(hex: 0xFA2D48)
+
+    static let light = NestColors(
+        primary: seed,
+        onPrimary: .white,
+        primaryContainer: Color(hex: 0xFFE2E6),
+        onPrimaryContainer: Color(hex: 0x3D000B),
+        secondary: Color(hex: 0x6E6E73),
+        onSecondary: .white,
+        background: Color(hex: 0xFFFFFF),
+        onBackground: Color(hex: 0x111114),
+        surface: Color(hex: 0xFFFFFF),
+        onSurface: Color(hex: 0x111114),
+        surfaceContainer: Color(hex: 0xF2F2F7),
+        surfaceContainerHigh: Color(hex: 0xEAEAEF),
+        surfaceContainerHighest: Color(hex: 0xE0E0E6),
+        outline: Color(hex: 0xC7C7CC),
+        outlineVariant: Color(hex: 0xE5E5EA),
+        tertiary: Color(hex: 0x007AFF),
+        error: Color(hex: 0xFF3B30),
+        isDark: false
+    )
+
+    static let dark = NestColors(
+        primary: seed,
+        onPrimary: .white,
+        primaryContainer: Color(hex: 0x3A1018),
+        onPrimaryContainer: Color(hex: 0xFFD9DE),
+        secondary: Color(hex: 0x9A9AA0),
+        onSecondary: Color(hex: 0x111114),
+        background: Color(hex: 0x000000),
+        onBackground: Color(hex: 0xFFFFFF),
+        surface: Color(hex: 0x000000),
+        onSurface: Color(hex: 0xFFFFFF),
+        surfaceContainer: Color(hex: 0x121214),
+        surfaceContainerHigh: Color(hex: 0x191A1D),
+        surfaceContainerHighest: Color(hex: 0x232427),
+        outline: Color(hex: 0x3A3B3F),
+        outlineVariant: Color(hex: 0x26272A),
+        tertiary: Color(hex: 0x0A84FF),
+        error: Color(hex: 0xFF453A),
+        isDark: true
+    )
+}
+
+/// Resolve the palette for a color scheme, optional pure-black background and accent.
+func nestColors(for colorScheme: ColorScheme, pureBlack: Bool = true, accent: Color = NestPalette.seed) -> NestColors {
+    let base = colorScheme == .dark ? NestPalette.dark : NestPalette.light
+    let background = (colorScheme == .dark && pureBlack) ? Color.black : base.background
+    let surface = (colorScheme == .dark && pureBlack) ? Color.black : base.surface
+
+    return NestColors(
+        primary: accent,
+        onPrimary: .white,
+        primaryContainer: colorScheme == .dark ? Color(hex: 0x2A1218) : Color(hex: 0xFFE2E6),
+        onPrimaryContainer: colorScheme == .dark ? Color(hex: 0xFFD9DE) : Color(hex: 0x3D000B),
+        secondary: base.secondary,
+        onSecondary: base.onSecondary,
+        background: background,
+        onBackground: base.onBackground,
+        surface: surface,
+        onSurface: base.onSurface,
+        surfaceContainer: base.surfaceContainer,
+        surfaceContainerHigh: base.surfaceContainerHigh,
+        surfaceContainerHighest: base.surfaceContainerHighest,
+        outline: base.outline,
+        outlineVariant: base.outlineVariant,
+        tertiary: base.tertiary,
+        error: base.error,
+        isDark: colorScheme == .dark
+    )
 }
 
 private struct NestColorsKey: EnvironmentKey {
@@ -107,25 +201,49 @@ extension EnvironmentValues {
     }
 }
 
-/// Resolve the palette for a given color scheme.
-func nestColors(for colorScheme: ColorScheme, pureBlack: Bool = false) -> NestColors {
-    if colorScheme == .dark { return pureBlack ? NestPalette.pureBlack : NestPalette.dark }
-    return NestPalette.light
-}
-
 extension View {
-    /// Applies the Nest Music palette. Driven by the ambient color scheme so the
-    /// app follows light/dark automatically.
-    func nestTheme(pureBlack: Bool = false) -> some View {
+    /// Applies the Nest palette, driven by the selected appearance settings.
+    func nestTheme(settings: AppSettings) -> some View {
+        modifier(NestThemeModifier(settings: settings))
+    }
+
+    /// Backwards-compatible overload for previews and simple hosts.
+    func nestTheme(pureBlack: Bool = true) -> some View {
         modifier(NestThemeModifier(pureBlack: pureBlack))
     }
 }
 
 private struct NestThemeModifier: ViewModifier {
     @Environment(\.colorScheme) private var colorScheme
-    let pureBlack: Bool
+    @ObservedObject var settings: AppSettings
+    let pureBlackOverride: Bool?
+
+    init(settings: AppSettings) {
+        self.settings = settings
+        self.pureBlackOverride = nil
+    }
+
+    init(pureBlack: Bool) {
+        self.settings = AppSettings.shared
+        self.pureBlackOverride = pureBlack
+    }
 
     func body(content: Content) -> some View {
-        content.environment(\.nestColors, nestColors(for: colorScheme, pureBlack: pureBlack))
+        let pureBlack = pureBlackOverride ?? settings.pureBlack
+        return content.environment(
+            \.nestColors,
+            nestColors(for: colorScheme, pureBlack: pureBlack, accent: settings.accent.color)
+        )
     }
+}
+
+/// Shared corner and spacing scale, mirroring Android's NestLayout.
+enum NestMetrics {
+    static let gutter: CGFloat = 20
+    static let sectionGap: CGFloat = 28
+    static let coverRadius: CGFloat = 12
+    static let rowRadius: CGFloat = 16
+    static let cardRadius: CGFloat = 18
+    static let sheetRadius: CGFloat = 28
+    static let listCover: CGFloat = 48
 }
