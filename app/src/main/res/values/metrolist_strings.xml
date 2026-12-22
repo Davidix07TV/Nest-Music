@@ -1295,4 +1295,28 @@
     <string name="wrapped_empty_top_albums">Not enough albums this year to rank five yet.</string>
     <string name="wrapped_empty_top_artists">Not enough artists this year to rank five yet.</string>
 
+    <!-- Stats: listening streak, daily goal and calendar -->
+    <string name="stats_listening_streak">Listening streak</string>
+    <plurals name="stats_streak_days">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+    <string name="stats_best_streak">Best: %d</string>
+    <string name="stats_minutes">%d min</string>
+    <string name="stats_daily_goal_value">Goal: %d min</string>
+    <string name="stats_edit_goal">Change daily goal</string>
+    <string name="stats_goal_reached">Goal reached</string>
+    <string name="stats_goal_remaining">%d min to go</string>
+    <string name="stats_goal_dialog_title">Daily listening goal</string>
+    <string name="stats_goal_dialog_desc">Minutes of music you want to listen to each day.</string>
+    <string name="stats_goal_minutes_label">Minutes</string>
+    <string name="stats_goal_range">%1$d to %2$d minutes</string>
+    <string name="stats_heatmap_title">Listening calendar</string>
+    <string name="stats_heatmap_range">Last %d weeks</string>
+    <string name="stats_heatmap_less">Less</string>
+    <string name="stats_heatmap_more">More</string>
+    <string name="stats_heatmap_empty">No listening on this day</string>
+    <string name="stats_heatmap_top_song">Top song: %s</string>
+    <string name="stats_heatmap_day_description">%1$s: %2$d minutes</string>
+
 </resources>

@@ -52,6 +52,37 @@ class ComposeToImageTest {
             assertEquals(255, Color.alpha(bitmap.getPixel(bitmap.width / 2, bitmap.height / 2)))
         }
 
+    @Test
+    fun createSongShareImage_makesPortraitCardWithRoundedCorners() =
+        runBlocking {
+            val context = TestContext(ApplicationProvider.getApplicationContext())
+            val bitmap =
+                ComposeToImage.createSongShareImage(
+                    context = context,
+                    coverArtUrl = null,
+                    songTitle = "Test Song",
+                    artistName = "Test Artist",
+                    albumName = "Test Album",
+                    durationSeconds = 185,
+                )
+
+            assertEquals(1080, bitmap.width)
+            assertEquals(1350, bitmap.height)
+
+            val cornerPixels =
+                listOf(
+                    bitmap.getPixel(0, 0),
+                    bitmap.getPixel(bitmap.width - 1, 0),
+                    bitmap.getPixel(0, bitmap.height - 1),
+                    bitmap.getPixel(bitmap.width - 1, bitmap.height - 1),
+                )
+
+            cornerPixels.forEach { pixel ->
+                assertEquals(0, Color.alpha(pixel))
+            }
+            assertEquals(255, Color.alpha(bitmap.getPixel(bitmap.width / 2, bitmap.height / 2)))
+        }
+
     private class TestContext(base: Context) : ContextWrapper(base) {
         private val testResources = TestResources(base.resources)
 
