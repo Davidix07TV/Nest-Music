@@ -1196,7 +1196,7 @@ internal fun NestLyricsPanel(
                 textAlign = TextAlign.Center,
                 modifier = Modifier
                     .align(Alignment.TopCenter)
-                    .padding(horizontal = 24.dp, top = 8.dp),
+                    .padding(start = 24.dp, top = 8.dp, end = 24.dp),
             )
         }
         LazyColumn(
