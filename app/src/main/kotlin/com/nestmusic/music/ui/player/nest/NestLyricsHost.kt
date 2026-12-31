@@ -342,7 +342,7 @@ internal fun rememberNestLyricsSession(
 
 /**
  * Standalone Nest Music Song Lyrics host used when [Lyrics] is rendered in NEST player
- * or fullscreen LyricsScreen with `LyricsAnimationStyle.APPLE`.
+ * or fullscreen LyricsScreen with `LyricsAnimationStyle.APPLE` or `EDIT`.
  */
 @Composable
 fun NestStandaloneLyricsHost(

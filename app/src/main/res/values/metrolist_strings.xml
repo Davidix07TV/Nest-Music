@@ -131,6 +131,10 @@
     <string name="lyrics_animation_slide">Slide</string>
     <string name="lyrics_animation_karaoke">Karaoke</string>
     <string name="lyrics_animation_apple">Apple Music Style</string>
+    <string name="lyrics_animation_edit">Edit (kinetic video)</string>
+    <string name="lyrics_edit_mode">Edit</string>
+    <string name="lyrics_normal_mode">Normal</string>
+    <string name="lyrics_edit_requires_sync">Edit mode needs synchronized lyrics</string>
     <string name="lyrics_text_size">Lyrics text size</string>
     <string name="lyrics_line_spacing">Lyrics line spacing</string>
     <string name="enable_lrclib_desc">Community-driven synchronized lyrics database</string>

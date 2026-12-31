@@ -74,7 +74,7 @@ fun Lyrics(
     )
     val (experimentalLyrics, _) = rememberPreference(key = ExperimentalLyricsKey, defaultValue = true)
 
-    if (lyricsAnimationStyle == LyricsAnimationStyle.APPLE) {
+    if (lyricsAnimationStyle == LyricsAnimationStyle.APPLE || lyricsAnimationStyle == LyricsAnimationStyle.EDIT) {
         NestStandaloneLyricsHost(
             sliderPositionProvider = sliderPositionProvider,
             showLyrics = showLyrics,

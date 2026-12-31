@@ -63,6 +63,7 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.structuralEqualityPolicy
 import androidx.compose.runtime.withFrameMillis
@@ -104,7 +105,10 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.nestmusic.music.R
+import com.nestmusic.music.constants.LyricsAnimationStyle
+import com.nestmusic.music.constants.LyricsAnimationStyleKey
 import com.nestmusic.music.lyrics.LyricsEntry
+import com.nestmusic.music.utils.rememberEnumPreference
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.Locale
@@ -1004,10 +1008,28 @@ internal fun NestLyricsPanel(
     bottomPadding: Dp = 32.dp,
     modifier: Modifier = Modifier,
 ) {
+    val (animationStyle, onAnimationStyleChange) = rememberEnumPreference(
+        LyricsAnimationStyleKey,
+        LyricsAnimationStyle.APPLE,
+    )
+    val editMode = animationStyle == LyricsAnimationStyle.EDIT
+    var normalStyle by rememberSaveable { mutableStateOf(LyricsAnimationStyle.APPLE.name) }
+    val toggleEditMode: () -> Unit = {
+        if (editMode) {
+            val restored = runCatching { LyricsAnimationStyle.valueOf(normalStyle) }
+                .getOrDefault(LyricsAnimationStyle.APPLE)
+            onAnimationStyleChange(if (restored == LyricsAnimationStyle.EDIT) LyricsAnimationStyle.APPLE else restored)
+        } else {
+            normalStyle = animationStyle.name
+            onAnimationStyleChange(LyricsAnimationStyle.EDIT)
+        }
+    }
+    LaunchedEffect(animationStyle) {
+        if (animationStyle != LyricsAnimationStyle.EDIT) {
+            normalStyle = animationStyle.name
+        }
+    }
     val ink = LocalPlayerInk.current.value
-    val haptics = LocalHapticFeedback.current
-    val scope = rememberCoroutineScope()
-    val density = LocalDensity.current
 
     if (lines.isEmpty()) {
         Box(modifier = modifier.fillMaxSize()) {
@@ -1030,6 +1052,27 @@ internal fun NestLyricsPanel(
         return
     }
 
+    if (editMode && isSynced && lines.any { !it.isGap }) {
+        EditLyricsPanel(
+            lines = lines,
+            rawEntries = rawEntries,
+            clock = clock,
+            showRomanized = showRomanized,
+            showTranslated = showTranslated,
+            onToggleRomanized = onToggleRomanized,
+            onToggleTranslated = onToggleTranslated,
+            onSeekToMs = onSeekToMs,
+            onLineLongPress = onLineLongPress,
+            onToggleEdit = toggleEditMode,
+            bottomPadding = bottomPadding,
+            modifier = modifier,
+        )
+        return
+    }
+
+    val haptics = LocalHapticFeedback.current
+    val scope = rememberCoroutineScope()
+    val density = LocalDensity.current
     val listState = rememberLazyListState()
     val isDuet = remember(lines) { lines.any { it.alignment == LyricAlignment.End } }
 
@@ -1145,12 +1188,23 @@ internal fun NestLyricsPanel(
     )
 
     Box(modifier = modifier.fillMaxSize()) {
+        if (editMode && !isSynced) {
+            Text(
+                text = stringResource(R.string.lyrics_edit_requires_sync),
+                style = MaterialTheme.typography.bodySmall,
+                color = ink.copy(alpha = 0.65f),
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(horizontal = 24.dp, top = 8.dp),
+            )
+        }
         LazyColumn(
             state = listState,
             contentPadding = PaddingValues(
                 start = (24.dp - GLOW_ROOM).coerceAtLeast(0.dp),
                 end = (24.dp - GLOW_ROOM).coerceAtLeast(0.dp),
-                top = 28.dp,
+                top = if (editMode && !isSynced) 48.dp else 28.dp,
                 bottom = bottomPadding + 96.dp,
             ),
             verticalArrangement = Arrangement.spacedBy(if (isSynced) 16.dp else 14.dp),
@@ -1380,6 +1434,14 @@ internal fun NestLyricsPanel(
                 }
             }
         }
+
+        EditModeToggle(
+            editMode = editMode,
+            onToggle = toggleEditMode,
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(end = 24.dp, bottom = bottomPadding + 10.dp),
+        )
 
         // Bottom-start Romanize / Translate pill controls (matching Nest Music's lyrics script toggles)
         if (onToggleTranslated != null || onToggleRomanized != null) {

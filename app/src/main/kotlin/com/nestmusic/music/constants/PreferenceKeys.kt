@@ -560,6 +560,7 @@ enum class LyricsAnimationStyle {
     SLIDE,
     KARAOKE,
     APPLE,
+    EDIT,
 }
 
 val LyricsTextSizeKey = floatPreferencesKey("lyricsTextSize")
